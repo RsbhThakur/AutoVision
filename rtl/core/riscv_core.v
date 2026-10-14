@@ -67,6 +67,7 @@ module riscv_core (
     wire [31:0] branch_target_pc;
     wire        is_jal;
     wire        is_jalr;
+    wire        div_busy;
 
     // Stage 2 (ID/EX) -> Stage 3 (WB) pipeline signals (RegB)
     wire [31:0] ex_wb_pc;
@@ -94,7 +95,7 @@ module riscv_core (
         .id_rs2         (id_rs2),
         .wb_reg_write   (wb_reg_write),
         .wb_rd          (wb_rd),
-        .div_busy       (1'b0),          // Reserved for divider coprocessor
+        .div_busy       (div_busy),
         .coproc_busy    (coproc_busy),
         .branch_taken   (branch_taken),
         .is_jal         (is_jal),
@@ -143,6 +144,7 @@ module riscv_core (
         .branch_target_pc (branch_target_pc),
         .is_jal           (is_jal),
         .is_jalr          (is_jalr),
+        .div_busy         (div_busy),
         .ex_wb_pc         (ex_wb_pc),
         .ex_wb_instr      (ex_wb_instr),
         .ex_wb_rd         (ex_wb_rd),
