@@ -44,6 +44,7 @@ module id_ex_stage (
     output wire [31:0] branch_target_pc,   // Target address for branch / jump
     output wire        is_jal,             // JAL instruction decoded
     output wire        is_jalr,            // JALR instruction decoded
+    output wire        div_busy,           // Divider FSM actively computing (stall trigger)
 
     // Stage 3 Pipeline Outputs (RegB)
     output reg  [31:0] ex_wb_pc,           // Retire PC for telemetry
@@ -126,6 +127,7 @@ module id_ex_stage (
     // RV32M coprocessor instruction detection
     wire is_m_extension = is_r_type && (funct7 == `FUNCT7_M_EXTENSION);
     wire is_mul         = is_m_extension && (funct3[2] == 1'b0); // MUL, MULH, MULHSU, MULHU
+    wire is_div         = is_m_extension && (funct3[2] == 1'b1); // DIV, DIVU, REM, REMU
 
     // Register write enable
     wire reg_write = (is_r_type | is_i_type | is_load | is_jal | is_jalr | is_lui | is_auipc) & (rd != 5'd0);
@@ -210,6 +212,40 @@ module id_ex_stage (
     );
 
     // -------------------------------------------------------------------------
+    // Divider Coprocessor Instance (RV32M Multi-Cycle Non-Restoring FSM)
+    // -------------------------------------------------------------------------
+    wire [31:0] div_result;
+    wire        div_busy_internal;
+    wire        div_done;
+
+    reg div_started;
+    always @(posedge clk or negedge reset_n) begin
+        if (!reset_n) begin
+            div_started <= 1'b0;
+        end else if (div_done || !is_div) begin
+            div_started <= 1'b0;
+        end else if (is_div && !div_busy_internal && !div_started) begin
+            div_started <= 1'b1;
+        end
+    end
+
+    wire div_start = is_div && !div_started && !div_busy_internal;
+
+    divider u_divider (
+        .clk         (clk),
+        .reset_n     (reset_n),
+        .start       (div_start),
+        .funct3      (funct3),
+        .dividend_in (operand_a),
+        .divisor_in  (operand_b),
+        .result      (div_result),
+        .busy        (div_busy_internal),
+        .done        (div_done)
+    );
+
+    assign div_busy = div_busy_internal;
+
+    // -------------------------------------------------------------------------
     // Branch & Jump Condition & Target Evaluator
     // -------------------------------------------------------------------------
     reg branch_cond;
@@ -234,9 +270,10 @@ module id_ex_stage (
     // -------------------------------------------------------------------------
     // Execution Unit Result Multiplexer
     // -------------------------------------------------------------------------
-    wire [31:0] ex_result = is_mul          ? mul_result :
+    wire [31:0] ex_result = is_div             ? div_result :
+                            is_mul             ? mul_result :
                             (is_jal | is_jalr) ? (id_pc + 32'd4) :
-                                              alu_result;
+                                                 alu_result;
 
     // -------------------------------------------------------------------------
     // Stage 2 -> Stage 3 Pipeline Registers (RegB)
