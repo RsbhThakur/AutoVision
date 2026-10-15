@@ -205,4 +205,9 @@ module divider (
         end
     end
 
+    // -------------------------------------------------------------------------
+    // Formal & Simulation Assertion Monitor
+    // -------------------------------------------------------------------------
+    `include "divider_assert.vh"
+
 endmodule
