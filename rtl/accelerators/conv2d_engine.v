@@ -178,4 +178,9 @@ module conv2d_engine #(
         end
     end
 
+    // -------------------------------------------------------------------------
+    // Streaming Protocol & Datapath Verification Assertions
+    // -------------------------------------------------------------------------
+    `include "conv2d_assert.vh"
+
 endmodule
