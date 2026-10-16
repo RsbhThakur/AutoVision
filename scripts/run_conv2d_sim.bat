@@ -64,6 +64,6 @@ echo   Option B (Icarus Verilog):
 echo     iverilog -g2012 -I rtl/accelerators -o sim_conv2d.vvp rtl/accelerators/conv2d_line_buffer.v rtl/accelerators/conv2d_engine.v tb/tb_conv2d.v
 echo     vvp sim_conv2d.vvp
 echo.
-echo For automated software & mathematical validation, execute:
+echo For automated software and mathematical validation, execute:
 echo   python scripts/run_automated_tests.py
 exit /b 0

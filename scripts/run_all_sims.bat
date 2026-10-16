@@ -16,7 +16,7 @@ echo ===========================================================================
 cd /d "%~dp0.."
 
 echo.
-echo [TEST SUITE 1/4] Running Python Golden Model Regression & Code Audit...
+echo [TEST SUITE 1/4] Running Python Golden Model Regression and Code Audit...
 python scripts/run_automated_tests.py
 if %errorlevel% neq 0 (
     echo [FAIL] Python regression validation failed!

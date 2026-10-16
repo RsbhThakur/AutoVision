@@ -64,6 +64,6 @@ echo   Option B (Icarus Verilog):
 echo     iverilog -g2012 -I rtl/core -o sim_divider.vvp rtl/core/divider.v tb/tb_divider.v
 echo     vvp sim_divider.vvp
 echo.
-echo For automated software & mathematical validation, execute:
+echo For automated software and mathematical validation, execute:
 echo   python scripts/run_automated_tests.py
 exit /b 0

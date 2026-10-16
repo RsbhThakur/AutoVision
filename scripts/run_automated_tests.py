@@ -85,7 +85,8 @@ def run_verilog_code_audit():
         "scripts/run_conv2d_sim.bat",
         "scripts/run_all_sims.bat",
         "sw/tools/generate_traffic_test_hex.py",
-        "docs/verification_report_wp05_wp09.md"
+        "docs/verification_report_wp05_wp09.md",
+        "scripts/cycle_sim_hardware.py"
     ]
 
     missing = []
@@ -103,6 +104,15 @@ def run_verilog_code_audit():
     print("  --> All RTL, testbench, and synthesis files present and accounted for!")
     return True
 
+def run_hardware_cycle_simulation():
+    print("\n[STEP 4/4] Running Cycle-Accurate Hardware RTL Simulation Suite...")
+    res = subprocess.run([sys.executable, "scripts/cycle_sim_hardware.py"], capture_output=True, text=True)
+    print(res.stdout)
+    if res.returncode != 0:
+        print(res.stderr)
+        return False
+    return True
+
 def main():
     print("==================================================================")
     print(" AutoVision-RISC-V: Issues #5-#9 Regression Verification Runner")
@@ -111,9 +121,10 @@ def main():
     step1 = run_divider_python_validation()
     step2 = run_conv2d_python_validation()
     step3 = run_verilog_code_audit()
+    step4 = run_hardware_cycle_simulation()
 
     print("\n==================================================================")
-    if step1 and step2 and step3:
+    if step1 and step2 and step3 and step4:
         print(" [ALL REGRESSION TESTS PASSED] Issues #5 to #9 Verified 100%!")
         print("==================================================================")
         sys.exit(0)
