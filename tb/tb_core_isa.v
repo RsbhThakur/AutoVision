@@ -187,20 +187,24 @@ module tb_core_isa;
         imem[29] = 32'h05500E93; // 0x74: addi  x29, x0, 0x55        -> x29 = 0x55 (85)
         imem[30] = 32'h01D00223; // 0x78: sb    x29, 4(x0)           -> dmem[1] byte 0 = 0x55
         imem[31] = 32'h00404EA3; // 0x7C: lbu   x29, 4(x0)           -> x29 = 0x55 (85)
-        imem[32] = 32'h00000013; // 0x80: nop
-        imem[33] = 32'h00000013; // 0x84: nop
-        imem[34] = 32'h00000013; // 0x88: nop
+        // 6. RV32M Hardware Non-Restoring Divider & Remainder (Issues #5, #6)
+        imem[32] = 32'h02154DB3; // 0x80: div   x27, x10, x1         -> x27 = 160 / 10 = 16
+        imem[33] = 32'h02B7EF33; // 0x84: rem   x30, x15, x11        -> x30 = 170 % 40 = 10
+        imem[34] = 32'h02055FB3; // 0x88: divu  x31, x10, x0         -> x31 = 160 / 0  = 0xFFFFFFFF (1-cycle bypass)
+        imem[35] = 32'h00000013; // 0x8C: nop
+        imem[36] = 32'h00000013; // 0x90: nop
+        imem[37] = 32'h00000013; // 0x94: nop
 
         $display("==============================================================================");
-        $display("AutoVision-RISC-V: Exhaustive RV32I Base ISA Verification Suite");
+        $display("AutoVision-RISC-V: Exhaustive RV32I Base ISA + RV32M Verification Suite");
         $display("Academic Standard: IIT Guwahati Advanced Computer Architecture");
         $display("==============================================================================");
 
         #25;
         reset_n = 1;
 
-        // Run execution
-        repeat (45) @(posedge clk);
+        // Run execution (extended for multi-cycle divider iterative steps)
+        repeat (130) @(posedge clk);
 
         $display("\n==============================================================================");
         $display("Checking Verification Assertions Across All Instructions...");
@@ -239,6 +243,11 @@ module tb_core_isa;
         // Assert RV32M DSP Multiplier
         assert_reg(25, 32'd1600,     "RV32M MUL");
         assert_reg(26, 32'd0,        "RV32M MULH");
+
+        // Assert RV32M Hardware Non-Restoring Divider (Issues #5, #6)
+        assert_reg(27, 32'd16,       "RV32M DIV (160 / 10)");
+        assert_reg(30, 32'd10,       "RV32M REM (170 % 40)");
+        assert_reg(31, 32'hFFFF_FFFF,"RV32M DIVU (160 / 0 Bypass)");
 
         // Assert Memory Load & Store
         assert_reg(28, 32'd1600,     "SW / LW Memory Transaction");
