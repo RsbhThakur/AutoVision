@@ -69,16 +69,23 @@ def run_verilog_code_audit():
     print("\n[STEP 3/3] Auditing Verilog RTL and Testbench Files (Issues #5 to #9)...")
     required_files = [
         "rtl/core/divider.v",
+        "rtl/core/divider_assert.vh",
         "rtl/core/id_ex_stage.v",
         "rtl/core/riscv_core.v",
         "rtl/accelerators/conv2d_line_buffer.v",
         "rtl/accelerators/conv2d_engine.v",
+        "rtl/accelerators/conv2d_assert.vh",
         "tb/tb_divider.v",
         "tb/tb_line_buffer.v",
         "tb/tb_conv2d.v",
         "tb/tb_pipeline_divider_trace.v",
         "scripts/synth_divider_check.tcl",
-        "scripts/synth_conv2d_check.tcl"
+        "scripts/synth_conv2d_check.tcl",
+        "scripts/run_divider_sim.bat",
+        "scripts/run_conv2d_sim.bat",
+        "scripts/run_all_sims.bat",
+        "sw/tools/generate_traffic_test_hex.py",
+        "docs/verification_report_wp05_wp09.md"
     ]
 
     missing = []
