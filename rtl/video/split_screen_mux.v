@@ -48,10 +48,6 @@ module split_screen_mux #(
     // -------------------------------------------------------------------------
     // Coordinate Upscaling & Mapping Logic (160x120 -> 640x480)
     // -------------------------------------------------------------------------
-    // For Split Screen:
-    // Left half (0..319) maps to all 160 horizontal pixels via (pixel_x >> 1)
-    // Right half (320..639) maps to all 160 horizontal pixels via ((pixel_x - 320) >> 1)
-    // Vertical coordinate maps via (pixel_y >> 2) (120 lines * 4 = 480 lines)
     assign fb_x = (pixel_x < 10'd320) ? pixel_x[8:1] : (pixel_x - 10'd320) >> 1;
     assign fb_y = pixel_y[9:2];
 
@@ -75,11 +71,71 @@ module split_screen_mux #(
     // Center divider line check (width 2 pixels at X = 319 and 320)
     wire on_divider = (pixel_x == 10'd319 || pixel_x == 10'd320);
 
-    // AEB Warning Banner check (top/bottom 4 pixel red border when tripped)
+    // AEB Warning Banner check (top/bottom 6 pixel red border when tripped)
     wire on_aeb_banner = aeb_trigger && (pixel_y < 10'd6 || pixel_y >= 10'd474);
 
     // -------------------------------------------------------------------------
-    // Synchronous Pipelined Pixel Compositor
+    // Combinational Pixel Color Generator
+    // -------------------------------------------------------------------------
+    reg [3:0] r_comb;
+    reg [3:0] g_comb;
+    reg [3:0] b_comb;
+
+    always @(*) begin
+        if (!video_active) begin
+            r_comb = 4'b0000;
+            g_comb = 4'b0000;
+            b_comb = 4'b0000;
+        end else if (on_aeb_banner) begin
+            r_comb = 4'hF;
+            g_comb = 4'h0;
+            b_comb = 4'h0;
+        end else if (on_divider) begin
+            r_comb = 4'h0;
+            g_comb = 4'hF;
+            b_comb = 4'h0;
+        end else if (on_bbox) begin
+            case (sign_id)
+                3'b001: begin // STOP Sign: Bright Red
+                    r_comb = 4'hF;
+                    g_comb = 4'h0;
+                    b_comb = 4'h0;
+                end
+                3'b010: begin // YIELD Sign: Amber / Yellow
+                    r_comb = 4'hF;
+                    g_comb = 4'hD;
+                    b_comb = 4'h0;
+                end
+                3'b011: begin // SPEED LIMIT Sign: Cyan
+                    r_comb = 4'h0;
+                    g_comb = 4'hE;
+                    b_comb = 4'hF;
+                end
+                default: begin // Generic Obstacle: Magenta
+                    r_comb = 4'hF;
+                    g_comb = 4'h0;
+                    b_comb = 4'hF;
+                end
+            endcase
+        end else if (pixel_x < 10'd320) begin
+            r_comb = raw_pixel[7:4];
+            g_comb = raw_pixel[7:4];
+            b_comb = raw_pixel[7:4];
+        end else begin
+            if (edge_pixel > 8'd0) begin
+                r_comb = 4'h0;
+                g_comb = edge_pixel[7:4];
+                b_comb = edge_pixel[7:4];
+            end else begin
+                r_comb = 4'h0;
+                g_comb = 4'h0;
+                b_comb = 4'h0;
+            end
+        end
+    end
+
+    // -------------------------------------------------------------------------
+    // Synchronous Registered Output Pipeline
     // -------------------------------------------------------------------------
     always @(posedge clk or negedge reset_n) begin
         if (!reset_n) begin
@@ -87,63 +143,9 @@ module split_screen_mux #(
             vga_g <= 4'b0000;
             vga_b <= 4'b0000;
         end else begin
-            if (!video_active) begin
-                // Strict zero-light emission during blanking periods
-                vga_r <= 4'b0000;
-                vga_g <= 4'b0000;
-                vga_b <= 4'b0000;
-            end else if (on_aeb_banner) begin
-                // Flashing red emergency brake alert banner
-                vga_r <= 4'hF;
-                vga_g <= 4'h0;
-                vga_b <= 4'h0;
-            end else if (on_divider) begin
-                // High-visibility green split-screen divider line
-                vga_r <= 4'h0;
-                vga_g <= 4'hF;
-                vga_b <= 4'h0;
-            end else if (on_bbox) begin
-                // Bounding box HUD colors based on sign type
-                case (sign_id)
-                    3'b001: begin // STOP Sign: Bright Red
-                        vga_r <= 4'hF;
-                        vga_g <= 4'h0;
-                        vga_b <= 4'h0;
-                    end
-                    3'b010: begin // YIELD Sign: Amber / Yellow
-                        vga_r <= 4'hF;
-                        vga_g <= 4'hD;
-                        vga_b <= 4'h0;
-                    end
-                    3'b011: begin // SPEED LIMIT Sign: Cyan
-                        vga_r <= 4'h0;
-                        vga_g <= 4'hE;
-                        vga_b <= 4'hF;
-                    end
-                    default: begin // Generic Obstacle: Magenta
-                        vga_r <= 4'hF;
-                        vga_g <= 4'h0;
-                        vga_b <= 4'hF;
-                    end
-                endcase
-            end else if (pixel_x < 10'd320) begin
-                // Left Half: Raw Grayscale Video Stream
-                vga_r <= raw_pixel[7:4];
-                vga_g <= raw_pixel[7:4];
-                vga_b <= raw_pixel[7:4];
-            end else begin
-                // Right Half: Real-time Sobel Edge Detection Stream
-                // Display edges in high-contrast cyan/green or white
-                if (edge_pixel > 8'd0) begin
-                    vga_r <= 4'h0;
-                    vga_g <= edge_pixel[7:4];
-                    vga_b <= edge_pixel[7:4];
-                end else begin
-                    vga_r <= 4'h0;
-                    vga_g <= 4'h0;
-                    vga_b <= 4'h0;
-                end
-            end
+            vga_r <= r_comb;
+            vga_g <= g_comb;
+            vga_b <= b_comb;
         end
     end
 

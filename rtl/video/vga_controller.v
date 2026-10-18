@@ -45,8 +45,8 @@ module vga_controller #(
     output wire [3:0]  vga_r,          // 4-bit Red DAC output to Nexys A7
     output wire [3:0]  vga_g,          // 4-bit Green DAC output to Nexys A7
     output wire [3:0]  vga_b,          // 4-bit Blue DAC output to Nexys A7
-    output wire [9:0]  pixel_x,        // Current horizontal screen coordinate (0 .. 639 active)
-    output wire [9:0]  pixel_y,        // Current vertical screen coordinate (0 .. 479 active)
+    output reg  [9:0]  pixel_x,        // Current horizontal screen coordinate (0 .. 639 active)
+    output reg  [9:0]  pixel_y,        // Current vertical screen coordinate (0 .. 479 active)
 
     // Optional ADAS telemetry and frame buffer interface extensions
     input  wire [2:0]  sign_id,        // 001: STOP, 010: YIELD, 011: SPEED
@@ -70,7 +70,7 @@ module vga_controller #(
     localparam V_TOTAL   = 525; // V_VISIBLE + V_FRONT + V_SYNC + V_BACK
 
     // -------------------------------------------------------------------------
-    // Raster Scan Counters
+    // Internal Pre-pipeline Raster Counters
     // -------------------------------------------------------------------------
     reg [9:0] h_count;
     reg [9:0] v_count;
@@ -94,41 +94,32 @@ module vga_controller #(
     end
 
     // -------------------------------------------------------------------------
-    // Synchronous Sync Pulse Generation (Registered for glitch-free outputs)
+    // Pipeline Registers: Synchronize coordinates and sync signals with RGB pipeline
     // -------------------------------------------------------------------------
+    wire next_hsync = !((h_count >= (H_VISIBLE + H_FRONT)) &&
+                        (h_count <  (H_VISIBLE + H_FRONT + H_SYNC)));
+    wire next_vsync = !((v_count >= (V_VISIBLE + V_FRONT)) &&
+                        (v_count <  (V_VISIBLE + V_FRONT + V_SYNC)));
+
     always @(posedge clk_25mhz or negedge reset_n) begin
         if (!reset_n) begin
             vga_hsync <= 1'b1;
             vga_vsync <= 1'b1;
+            pixel_x   <= 10'd0;
+            pixel_y   <= 10'd0;
         end else begin
-            // Active-low HSYNC pulse: 656 <= h_count < 752
-            if (h_count >= (H_VISIBLE + H_FRONT) &&
-                h_count <  (H_VISIBLE + H_FRONT + H_SYNC)) begin
-                vga_hsync <= 1'b0;
-            end else begin
-                vga_hsync <= 1'b1;
-            end
-
-            // Active-low VSYNC pulse: 490 <= v_count < 492
-            if (v_count >= (V_VISIBLE + V_FRONT) &&
-                v_count <  (V_VISIBLE + V_FRONT + V_SYNC)) begin
-                vga_vsync <= 1'b0;
-            end else begin
-                vga_vsync <= 1'b1;
-            end
+            vga_hsync <= next_hsync;
+            vga_vsync <= next_vsync;
+            pixel_x   <= h_count;
+            pixel_y   <= v_count;
         end
     end
 
-    // Active video display region flag
+    // Active video display region flag (evaluated on pre-pipeline counter)
     wire video_active = (h_count < H_VISIBLE) && (v_count < V_VISIBLE);
 
-    assign pixel_x = h_count;
-    assign pixel_y = v_count;
-
     // -------------------------------------------------------------------------
-    // Frame Buffer Read Address Calculator
-    // fb_addr = fb_y * 160 + fb_x = (fb_y * 128) + (fb_y * 32) + fb_x
-    // Zero DSP multipliers consumed!
+    // Frame Buffer Read Address Calculator (in 160x120 space)
     // -------------------------------------------------------------------------
     wire [7:0] fb_x;
     wire [7:0] fb_y;
