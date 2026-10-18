@@ -35,11 +35,13 @@ module edge_classifier #(
     input  wire [7:0]  pixel_x,        // Coordinate X [0 .. 159]
     input  wire [7:0]  pixel_y,        // Coordinate Y [0 .. 119]
     input  wire        frame_start,    // Pulse indicating beginning of a new frame
+    input  wire        aeb_clear,      // Optional synchronous software AEB clear strobe
     output reg  [2:0]  sign_id,        // 000: None, 001: STOP, 010: YIELD, 011: SPEED
     output reg  [7:0]  confidence,     // 0 .. 255 detection confidence score
     output reg         bbox_valid,     // High when valid bounding box is calculated
     output reg  [31:0] bbox_coords,    // [xmin(8b), ymin(8b), xmax(8b), ymax(8b)]
-    output reg         aeb_trigger     // Direct hardware autonomous emergency brake interlock
+    output reg         aeb_trigger,    // Direct hardware autonomous emergency brake interlock
+    output reg  [19:0] aeb_latency_cycles // Real-time hardware trip cycle counter (<415,000 cycles)
 );
 
     // -------------------------------------------------------------------------
@@ -191,17 +193,37 @@ module edge_classifier #(
     // Hardware Autonomous Emergency Braking (AEB) Trip Circuit
     // Instantaneous Sub-Frame Activation (<16.6 ms)
     // -------------------------------------------------------------------------
+    reg [19:0] frame_cycle_timer;
+
     always @(posedge clk or negedge reset_n) begin
         if (!reset_n) begin
-            aeb_trigger <= 1'b0;
+            frame_cycle_timer  <= 20'd0;
+            aeb_latency_cycles <= 20'd0;
+            aeb_trigger        <= 1'b0;
         end else begin
+            if (frame_start) begin
+                frame_cycle_timer <= 20'd0;
+            end else begin
+                frame_cycle_timer <= frame_cycle_timer + 20'd1;
+            end
+
+            // Software synchronous clear
+            if (aeb_clear) begin
+                aeb_trigger <= 1'b0;
+            end
             // 1. Direct real-time trip: if a significant obstacle cluster is
             //    detected in the lower ROI (Y >= 60) during the ongoing frame:
-            if (curr_lower_roi_edges >= 16'd60) begin
+            else if (curr_lower_roi_edges >= 16'd60) begin
+                if (!aeb_trigger) begin
+                    aeb_latency_cycles <= frame_cycle_timer;
+                end
                 aeb_trigger <= 1'b1;
             end
-            // 2. Immediate trip on classified STOP sign:
+            // 2. Immediate trip on classified STOP sign in vehicle forward path:
             else if (sign_id == 3'b001 && bbox_valid && curr_ymax >= AEB_Y_ROI) begin
+                if (!aeb_trigger) begin
+                    aeb_latency_cycles <= frame_cycle_timer;
+                end
                 aeb_trigger <= 1'b1;
             end
             // 3. Auto-clear when path ahead is clear and no emergency sign:
