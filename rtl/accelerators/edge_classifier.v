@@ -11,7 +11,7 @@
 // Real-time spatial feature extractor and geometric shape classifier for
 // autonomous vehicle perception (ADAS). Analyzes edge pixel streams from Conv2D:
 //   1. Dynamic Bounding Box & Region of Interest (ROI) Tracker
-//   2. 4-Quadrant Spatial Edge Density Accumulator (Q1, Q2, Q3, Q4)
+//   2. Translation-Invariant Centroid Skew Moment Estimator
 //   3. Geometric Shape Classifier:
 //        - Octagon (STOP Sign):      sign_id = 3'b001
 //        - Triangle (YIELD Sign):    sign_id = 3'b010
@@ -52,16 +52,12 @@ module edge_classifier #(
     reg [7:0]  curr_ymin;
     reg [7:0]  curr_ymax;
     reg [15:0] curr_edge_count;
-    reg [15:0] curr_q1;
-    reg [15:0] curr_q2;
-    reg [15:0] curr_q3;
-    reg [15:0] curr_q4;
+    reg [23:0] curr_sum_y;
+    reg [23:0] curr_sum_x;
+    reg [7:0]  curr_row_edges;
+    reg [7:0]  curr_max_row_edges;
+    reg [7:0]  prev_pixel_y;
     reg [15:0] curr_lower_roi_edges;
-    reg [15:0] curr_chamfer_edges;
-
-    // Running frame midpoints
-    wire [7:0] x_mid = (curr_xmin + curr_xmax) >> 1;
-    wire [7:0] y_mid = (curr_ymin + curr_ymax) >> 1;
 
     // -------------------------------------------------------------------------
     // Frame Streaming Feature Extraction Process
@@ -73,12 +69,12 @@ module edge_classifier #(
             curr_ymin            <= 8'd119;
             curr_ymax            <= 8'd0;
             curr_edge_count      <= 16'd0;
-            curr_q1              <= 16'd0;
-            curr_q2              <= 16'd0;
-            curr_q3              <= 16'd0;
-            curr_q4              <= 16'd0;
+            curr_sum_y           <= 24'd0;
+            curr_sum_x           <= 24'd0;
+            curr_row_edges       <= 8'd0;
+            curr_max_row_edges   <= 8'd0;
+            prev_pixel_y         <= 8'd0;
             curr_lower_roi_edges <= 16'd0;
-            curr_chamfer_edges   <= 16'd0;
         end else begin
             if (frame_start) begin
                 // Reset accumulators for next frame
@@ -87,14 +83,27 @@ module edge_classifier #(
                 curr_ymin            <= 8'd119;
                 curr_ymax            <= 8'd0;
                 curr_edge_count      <= 16'd0;
-                curr_q1              <= 16'd0;
-                curr_q2              <= 16'd0;
-                curr_q3              <= 16'd0;
-                curr_q4              <= 16'd0;
+                curr_sum_y           <= 24'd0;
+                curr_sum_x           <= 24'd0;
+                curr_row_edges       <= 8'd0;
+                curr_max_row_edges   <= 8'd0;
+                prev_pixel_y         <= 8'd0;
                 curr_lower_roi_edges <= 16'd0;
-                curr_chamfer_edges   <= 16'd0;
             end else if (pixel_valid && pixel_is_edge) begin
                 curr_edge_count <= curr_edge_count + 16'd1;
+                curr_sum_y      <= curr_sum_y + {16'd0, pixel_y};
+                curr_sum_x      <= curr_sum_x + {16'd0, pixel_x};
+
+                // Track row edge density (detect flat horizontal edges vs curves)
+                if (pixel_y == prev_pixel_y) begin
+                    curr_row_edges <= curr_row_edges + 8'd1;
+                    if ((curr_row_edges + 8'd1) > curr_max_row_edges) begin
+                        curr_max_row_edges <= curr_row_edges + 8'd1;
+                    end
+                end else begin
+                    curr_row_edges <= 8'd1;
+                    prev_pixel_y   <= pixel_y;
+                end
 
                 // Expand Bounding Box
                 if (pixel_x < curr_xmin) curr_xmin <= pixel_x;
@@ -102,47 +111,30 @@ module edge_classifier #(
                 if (pixel_y < curr_ymin) curr_ymin <= pixel_y;
                 if (pixel_y > curr_ymax) curr_ymax <= pixel_y;
 
-                // Partition into 4 Quadrants
-                if (pixel_x < 8'd80 && pixel_y < 8'd60) begin
-                    curr_q1 <= curr_q1 + 16'd1;
-                end else if (pixel_x >= 8'd80 && pixel_y < 8'd60) begin
-                    curr_q2 <= curr_q2 + 16'd1;
-                end else if (pixel_x < 8'd80 && pixel_y >= 8'd60) begin
-                    curr_q3 <= curr_q3 + 16'd1;
-                end else begin
-                    curr_q4 <= curr_q4 + 16'd1;
-                end
-
                 // Track forward collision risk in lower ROI (Y >= 60)
                 if (pixel_y >= AEB_Y_ROI) begin
                     curr_lower_roi_edges <= curr_lower_roi_edges + 16'd1;
-                end
-
-                // Track corner chamfers (diagonal cuts typical of octagons)
-                // Diagonal check: |(X - 80)| + |(Y - 60)|
-                if ((pixel_x < 8'd65 || pixel_x > 8'd95) &&
-                    (pixel_y < 8'd45 || pixel_y > 8'd75)) begin
-                    curr_chamfer_edges <= curr_chamfer_edges + 16'd1;
                 end
             end
         end
     end
 
     // -------------------------------------------------------------------------
-    // Geometric Shape Classification & Decision Logic (Evaluated on Frame End)
+    // Translation-Invariant Geometric Shape Classification
+    // Evaluated at Frame End Boundary
     // -------------------------------------------------------------------------
-    wire [7:0] width  = (curr_xmax >= curr_xmin) ? (curr_xmax - curr_xmin) : 8'd0;
-    wire [7:0] height = (curr_ymax >= curr_ymin) ? (curr_ymax - curr_ymin) : 8'd0;
-    wire [7:0] aspect_diff = (width > height) ? (width - height) : (height - width);
+    wire [7:0]  width  = (curr_xmax >= curr_xmin) ? (curr_xmax - curr_xmin) : 8'd0;
+    wire [7:0]  height = (curr_ymax >= curr_ymin) ? (curr_ymax - curr_ymin) : 8'd0;
+    wire [7:0]  aspect_diff = (width > height) ? (width - height) : (height - width);
 
-    // Quadrant sums
-    wire [15:0] top_half = curr_q1 + curr_q2;
-    wire [15:0] bot_half = curr_q3 + curr_q4;
-    wire [15:0] lft_half = curr_q1 + curr_q3;
-    wire [15:0] rgt_half = curr_q2 + curr_q4;
+    // Centroid skew estimation relative to bounding box center
+    wire [7:0]  y_mid = (curr_ymin + curr_ymax) >> 1;
+    wire [23:0] y_expected_sum = {8'd0, y_mid} * {8'd0, curr_edge_count};
+    wire [23:0] y_skew = (curr_sum_y >= y_expected_sum) ?
+                         (curr_sum_y - y_expected_sum) : (y_expected_sum - curr_sum_y);
 
-    wire [15:0] tb_diff = (top_half > bot_half) ? (top_half - bot_half) : (bot_half - top_half);
-    wire [15:0] lr_diff = (lft_half > rgt_half) ? (lft_half - rgt_half) : (rgt_half - lft_half);
+    // Skew threshold for triangle detection: avg skew > 3 pixels (|Y_centroid - Y_mid| >= 3)
+    wire [23:0] skew_threshold = ({7'd0, curr_edge_count} << 1) + {7'd0, curr_edge_count}; // * 3
 
     always @(posedge clk or negedge reset_n) begin
         if (!reset_n) begin
@@ -155,24 +147,20 @@ module edge_classifier #(
                 bbox_valid  <= 1'b1;
                 bbox_coords <= {curr_xmin, curr_ymin, curr_xmax, curr_ymax};
 
-                // Shape Classification:
-                // Case A: Triangle (YIELD Sign - Heavy bottom base or apex at top)
-                if (bot_half >= (top_half + (top_half >> 1)) ||
-                    top_half >= (bot_half + (bot_half >> 1))) begin
+                // Case A: Triangle (YIELD Sign) - High vertical centroid skew
+                if (y_skew >= skew_threshold) begin
                     sign_id    <= 3'b010; // SIGN_YIELD
-                    confidence <= 8'd220;
+                    confidence <= 8'd225;
                 end
-                // Case B: Octagon (STOP Sign - Chamfered corners with 4-quadrant balance)
-                else if (aspect_diff <= 8'd12 && curr_chamfer_edges >= 16'd12 &&
-                         tb_diff <= (curr_edge_count >> 2) && lr_diff <= (curr_edge_count >> 2)) begin
+                // Case B: Octagon (STOP Sign) - Aspect ratio ~1.0 with flat horizontal edges
+                else if (aspect_diff <= 8'd12 && curr_max_row_edges >= ((width >> 2) + 8'd2)) begin
                     sign_id    <= 3'b001; // SIGN_STOP
                     confidence <= 8'd245;
                 end
-                // Case C: Circle (Speed Limit Sign - Uniform radial balance, low aspect diff)
-                else if (aspect_diff <= 8'd10 &&
-                         tb_diff <= (curr_edge_count >> 2) && lr_diff <= (curr_edge_count >> 2)) begin
+                // Case C: Circle (Speed Limit Sign) - Aspect ratio ~1.0 with curved perimeter
+                else if (aspect_diff <= 8'd10) begin
                     sign_id    <= 3'b011; // SIGN_SPEED_LIMIT
-                    confidence <= 8'd230;
+                    confidence <= 8'd235;
                 end
                 // Case D: Generic Road Obstacle
                 else begin
@@ -180,7 +168,7 @@ module edge_classifier #(
                     confidence <= 8'd128;
                 end
             end else begin
-                // No sign or insufficient edges (clean roadway)
+                // Clean roadway / noise
                 sign_id     <= 3'b000;
                 confidence  <= 8'h00;
                 bbox_valid  <= 1'b0;
