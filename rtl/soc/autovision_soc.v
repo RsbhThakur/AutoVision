@@ -77,7 +77,7 @@ module autovision_soc #(
     wire [31:0] dmem_addr;
     wire [31:0] dmem_wdata;
     wire [31:0] dmem_rdata;
-    wire        coproc_busy;
+    wire        coproc_busy = 1'b0;
 
     riscv_core u_core (
         .clk               (clk),
@@ -109,15 +109,8 @@ module autovision_soc #(
         end
     end
 
-    // Single-cycle synchronous instruction fetch
-    reg [31:0] imem_data_reg;
-    always @(posedge clk) begin
-        if ((imem_addr >> 2) < 4096)
-            imem_data_reg <= imem[imem_addr >> 2];
-        else
-            imem_data_reg <= 32'h0000_0013;
-    end
-    assign imem_data = imem_data_reg;
+    // Single-cycle asynchronous instruction fetch matching 3-stage core datapath
+    assign imem_data = ((imem_addr >> 2) < 4096) ? imem[imem_addr >> 2] : 32'h0000_0013;
 
     // -------------------------------------------------------------------------
     // Crossbar Interconnect & Peripheral Bridge Signals
@@ -163,7 +156,13 @@ module autovision_soc #(
             if (slave_be[2]) dmem[dmem_word_idx][23:16] <= slave_wdata[23:16];
             if (slave_be[3]) dmem[dmem_word_idx][31:24] <= slave_wdata[31:24];
         end
-        rdata_dmem <= dmem[dmem_word_idx];
+    end
+
+    always @(*) begin
+        if (cs_dmem && (dmem_word_idx < 4096))
+            rdata_dmem = dmem[dmem_word_idx];
+        else
+            rdata_dmem = 32'h0000_0000;
     end
 
     // -------------------------------------------------------------------------
