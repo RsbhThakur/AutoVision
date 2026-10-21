@@ -15,27 +15,36 @@ echo ===========================================================================
 
 cd /d "%~dp0.."
 
+set VIVADO_BIN=
 where xvlog >nul 2>nul
 if %errorlevel% equ 0 (
-    echo [FOUND] AMD Vivado Simulator toolchain detected in PATH.
+    set VIVADO_BIN=
+) else if exist "D:\AMDDesignTools\2025.2\Vivado\bin\xvlog.bat" (
+    set "VIVADO_BIN=D:\AMDDesignTools\2025.2\Vivado\bin\"
+) else if exist "C:\Xilinx\Vivado\2025.2\bin\xvlog.bat" (
+    set "VIVADO_BIN=C:\Xilinx\Vivado\2025.2\bin\"
+)
+
+if defined VIVADO_BIN (
+    echo [FOUND] AMD Vivado Simulator toolchain detected.
     echo Running xvlog / xelab / xsim pipeline...
     
-    call xvlog -i rtl/core rtl/core/divider.v tb/tb_divider.v > vivado_divider_compile.log 2>&1
+    call "%VIVADO_BIN%xvlog.bat" -i rtl/core rtl/core/divider.v tb/tb_divider.v > vivado_divider_compile.log 2>&1
     if !errorlevel! neq 0 (
         echo [ERROR] xvlog compilation failed. See vivado_divider_compile.log
         type vivado_divider_compile.log
         exit /b 1
     )
     
-    call xelab -top tb_divider -snapshot tb_divider_snap -timescale 1ns/1ps > vivado_divider_elab.log 2>&1
+    call "%VIVADO_BIN%xelab.bat" -top tb_divider -snapshot tb_divider_snap -timescale 1ns/1ps > vivado_divider_elab.log 2>&1
     if !errorlevel! neq 0 (
         echo [ERROR] xelab elaboration failed. See vivado_divider_elab.log
         type vivado_divider_elab.log
         exit /b 1
     )
     
-    call xsim tb_divider_snap -R
-    exit /b %errorlevel%
+    call "%VIVADO_BIN%xsim.bat" tb_divider_snap -R
+    exit /b !errorlevel!
 )
 
 where iverilog >nul 2>nul

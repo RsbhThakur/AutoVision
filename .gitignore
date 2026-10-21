@@ -12,6 +12,7 @@
 *.fst
 *.lxt
 *.lxt2
+*.hex
 
 # ------------------------------------------------------------------------------
 # AMD Vivado Generated Artifacts & Non-Project Mode Logs
