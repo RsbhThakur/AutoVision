@@ -88,8 +88,8 @@ module divider (
     // Next bit calculation based on partial remainder sign
     wire rem_is_neg = current_rem[32];
     wire [32:0] next_trial_rem = rem_is_neg ? 
-                                 ({shift_reg[63:0], 1'b0}[64:32] + {1'b0, divisor_reg}) : 
-                                 ({shift_reg[63:0], 1'b0}[64:32] - {1'b0, divisor_reg});
+                                 (shifted_rem + {1'b0, divisor_reg}) : 
+                                 (shifted_rem - {1'b0, divisor_reg});
 
     wire next_quotient_bit = ~next_trial_rem[32];
 
