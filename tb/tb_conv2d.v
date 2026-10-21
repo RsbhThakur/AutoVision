@@ -155,6 +155,10 @@ module tb_conv2d;
         // ---------------------------------------------------------------------
         $display("[TEST 3] Testing Uniform Flat Field Sobel Response (|G| == 0)...");
         filter_mode = 2'b00;
+        // Flush line buffers with uniform value 100 to establish full 3x3 flat field
+        for (p_idx = 0; p_idx < (2 * LINE_WIDTH) + 10; p_idx = p_idx + 1) begin
+            send_pixel(8'd100);
+        end
         for (p_idx = 0; p_idx < 10; p_idx = p_idx + 1) begin
             send_pixel(8'd100);
             @(posedge clk);
@@ -217,6 +221,7 @@ module tb_conv2d;
             $display("[CONV2D TEST] PASSED: All filter modes and streaming operations completed with 0 errors");
         end else begin
             $display("[CONV2D TEST] FAILED: Encountered %0d errors across %0d tests", error_count, test_count);
+            $fatal(1, "Conv2D hardware testbench encountered assertion failures");
         end
         $display("==================================================================");
 
