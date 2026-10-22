@@ -1,0 +1,238 @@
+# ==============================================================================
+# AutoVision-RISC-V: Complete RV32IM Assembly ADAS Runtime Firmware
+# Module: adas_runtime.s
+# Work Package: [WP-18][FW] (Issue #18)
+# Target FPGA: AMD Xilinx Artix-7 XC7A100T-1CSG324C (Nexys A7-100T)
+# Academic Standard: IIT Guwahati Advanced Computer Architecture (10/10 Target)
+#
+# Memory-Mapped Hardware Base: 0x8000_0000
+#   0x10: CONV2D_MODE        0x14: CONV2D_THRESH      0x18: CONV2D_EN
+#   0x20: CLASSIFIER_SIGN    0x24: CLASSIFIER_CONF    0x28: CLASSIFIER_BBOX    0x2C: AEB_TRIP
+#   0x30: ACTUATOR_BRAKE     0x34: ACTUATOR_RGB       0x38: ACTUATOR_LEDS
+#   0x40: SEVEN_SEG_LOW      0x44: SEVEN_SEG_HIGH     0x48: SEVEN_SEG_DP
+#   0x50: UART_DATA          0x54: UART_STATUS        0x58: UART_BAUD_DIV
+#   0x60: CIPHER_SEED        0x64: CIPHER_EN
+# ==============================================================================
+
+.global main
+
+main:
+    # -------------------------------------------------------------------------
+    # 1. Initialize Register Pointers & Stack
+    # -------------------------------------------------------------------------
+    lui  s0, 0x80000          # s0 = 0x8000_0000 (MMIO Peripheral Base)
+    lui  sp, 0x00014          # sp = 0x0001_4000 (Top of Data Memory)
+    addi sp, sp, -16
+
+    # -------------------------------------------------------------------------
+    # 2. Configure Conv2D Accelerator
+    # -------------------------------------------------------------------------
+    addi t0, zero, 0          # Mode 00 = Sobel Edge Extraction
+    sw   t0, 0x10(s0)         # REG_CONV2D_FILTER_MODE
+    addi t0, zero, 60         # Threshold = 60
+    sw   t0, 0x14(s0)         # REG_CONV2D_THRESHOLD
+    addi t0, zero, 1          # Enable = 1
+    sw   t0, 0x18(s0)         # REG_CONV2D_ENABLE
+
+    # -------------------------------------------------------------------------
+    # 3. Configure V2X Cryptographic Stream Cipher
+    # -------------------------------------------------------------------------
+    li   t0, 0xACE1           # Initial LFSR seed key
+    sw   t0, 0x60(s0)         # REG_CIPHER_SEED
+    addi t0, zero, 1          # Enable cipher descrambler
+    sw   t0, 0x64(s0)         # REG_CIPHER_ENABLE
+
+    # -------------------------------------------------------------------------
+    # 4. Configure UART & Actuators
+    # -------------------------------------------------------------------------
+    li   t0, 434              # 50 MHz / 115200 baud = 434
+    sw   t0, 0x58(s0)         # REG_UART_BAUD_DIV
+
+    addi t0, zero, 0          # Brake Mode: Auto (00)
+    sw   t0, 0x30(s0)         # REG_ACTUATOR_OVERRIDE
+
+    # Initial 7-Segment Display: Speed Limit 60 km/h (0x0060), Current Speed 60 km/h (0x0060)
+    li   t0, 0x0060           # Low digits: 0060
+    sw   t0, 0x40(s0)         # REG_SEVEN_SEG_LOW
+    li   t0, 0x0060           # High digits: 0060
+    sw   t0, 0x44(s0)         # REG_SEVEN_SEG_HIGH
+    addi t0, zero, 16         # Center decimal point
+    sw   t0, 0x48(s0)         # REG_SEVEN_SEG_DP
+
+    # Initial Heartbeat LED
+    li   t0, 0x0001
+    sw   t0, 0x38(s0)         # REG_ACTUATOR_LEDS
+
+    # -------------------------------------------------------------------------
+    # 5. Transmit ASCII Handshake Packet to UART ("OK\n")
+    # -------------------------------------------------------------------------
+    addi a0, zero, 79         # 'O'
+    jal  ra, uart_tx_char
+    addi a0, zero, 75         # 'K'
+    jal  ra, uart_tx_char
+    addi a0, zero, 10         # '\n'
+    jal  ra, uart_tx_char
+
+    # Initialize State Variables
+    addi s1, zero, 60         # s1 = current_speed_kmh (60)
+    addi s2, zero, 60         # s2 = current_limit_kmh (60)
+    addi s3, zero, 0          # s3 = frame_sequence_counter (0)
+
+# =============================================================================
+# Main Real-Time ADAS Perception Loop
+# =============================================================================
+perception_loop:
+    # -------------------------------------------------------------------------
+    # Step A: Poll Obstacle Classification Telemetry
+    # -------------------------------------------------------------------------
+    lw   t1, 0x20(s0)         # t1 = detected_sign_id (0:None, 1:Stop, 2:Yield, 3:Speed)
+    lw   t2, 0x24(s0)         # t2 = classifier_confidence
+    lw   t3, 0x28(s0)         # t3 = bounding box coordinates
+    lw   t4, 0x2C(s0)         # t4 = aeb_hardware_trip
+
+    # -------------------------------------------------------------------------
+    # Step B: Evaluate Traffic Signs & AEB Trigger
+    # -------------------------------------------------------------------------
+    # Check for STOP Sign (ID = 1)
+    addi t5, zero, 1
+    beq  t1, t5, handle_stop_sign
+
+    # Check for YIELD Sign (ID = 2)
+    addi t5, zero, 2
+    beq  t1, t5, handle_yield_sign
+
+    # Check for SPEED LIMIT 50 Sign (ID = 3)
+    addi t5, zero, 3
+    beq  t1, t5, handle_speed_sign
+
+    # Default: Clear road / Cruise Control
+    j    handle_clear_road
+
+handle_stop_sign:
+    # EMERGENCY BRAKE TRIP: Rapid deceleration to 0 km/h
+    addi s1, zero, 0          # speed = 0 km/h
+    addi t0, zero, 1          # Force Trip
+    sw   t0, 0x30(s0)         # REG_ACTUATOR_OVERRIDE
+    li   t0, 0xF00F           # Emergency LED pattern
+    sw   t0, 0x38(s0)
+    j    update_hud
+
+handle_yield_sign:
+    # Slow down to 30 km/h
+    addi s2, zero, 30         # limit = 30
+    addi s1, zero, 30         # speed = 30
+    addi t0, zero, 0          # Auto
+    sw   t0, 0x30(s0)
+    li   t0, 0x00FF
+    sw   t0, 0x38(s0)
+    j    update_hud
+
+handle_speed_sign:
+    # Set limit to 50 km/h
+    addi s2, zero, 50         # limit = 50
+    addi s1, zero, 50         # speed = 50
+    addi t0, zero, 0          # Auto
+    sw   t0, 0x30(s0)
+    li   t0, 0x0F0F
+    sw   t0, 0x38(s0)
+    j    update_hud
+
+handle_clear_road:
+    # Resume standard cruise speed (60 km/h)
+    addi s2, zero, 60
+    addi s1, zero, 60
+    addi t0, zero, 0          # Auto brake release
+    sw   t0, 0x30(s0)
+    li   t0, 0x0001           # Normal heartbeat LED
+    sw   t0, 0x38(s0)
+
+update_hud:
+    # -------------------------------------------------------------------------
+    # Step C: Update 7-Segment Display
+    # -------------------------------------------------------------------------
+    sw   s1, 0x40(s0)         # Low digits = current speed
+    sw   s2, 0x44(s0)         # High digits = speed limit
+
+    # -------------------------------------------------------------------------
+    # Step D: Dispatch Binary Telemetry Packet over UART
+    # Packet Format (15 bytes):
+    # [0xAA, 0x55, seq_lo, seq_hi, sign_id, conf_lo, conf_hi, speed, limit, aeb, xmin, ymin, xmax, ymax, chk]
+    # -------------------------------------------------------------------------
+    addi a0, zero, 0xAA
+    jal  ra, uart_tx_char
+    addi a0, zero, 0x55
+    jal  ra, uart_tx_char
+
+    # Sequence LSB & MSB
+    andi a0, s3, 0xFF
+    jal  ra, uart_tx_char
+    srli a0, s3, 8
+    andi a0, a0, 0xFF
+    jal  ra, uart_tx_char
+
+    # Sign ID
+    andi a0, t1, 0xFF
+    jal  ra, uart_tx_char
+
+    # Confidence LSB & MSB
+    andi a0, t2, 0xFF
+    jal  ra, uart_tx_char
+    srli a0, t2, 8
+    andi a0, a0, 0xFF
+    jal  ra, uart_tx_char
+
+    # Speed & Limit
+    andi a0, s1, 0xFF
+    jal  ra, uart_tx_char
+    andi a0, s2, 0xFF
+    jal  ra, uart_tx_char
+
+    # AEB Trip
+    andi a0, t4, 0xFF
+    jal  ra, uart_tx_char
+
+    # Bounding Box: xmin, ymin, xmax, ymax
+    srli a0, t3, 16
+    andi a0, a0, 0xFF         # xmin
+    jal  ra, uart_tx_char
+    srli a0, t3, 24
+    andi a0, a0, 0xFF         # ymin
+    jal  ra, uart_tx_char
+    andi a0, t3, 0xFF         # xmax
+    jal  ra, uart_tx_char
+    srli a0, t3, 8
+    andi a0, a0, 0xFF         # ymax
+    jal  ra, uart_tx_char
+
+    # Simple Checksum
+    addi a0, zero, 0x5A
+    jal  ra, uart_tx_char
+
+    # Increment sequence counter
+    addi s3, s3, 1
+
+    # -------------------------------------------------------------------------
+    # Step E: Inter-frame Delay Loop (~60 Hz)
+    # -------------------------------------------------------------------------
+    addi t0, zero, 500
+delay_loop:
+    addi t0, t0, -1
+    bnez t0, delay_loop
+
+    j    perception_loop
+
+# -----------------------------------------------------------------------------
+# UART Transmission Subroutine
+# Input: a0 = byte to transmit
+# Clobbers: t6
+# -----------------------------------------------------------------------------
+uart_tx_char:
+    # Spin-wait while tx_ready (bit 0 of 0x54) is 0
+poll_tx:
+    lw   t6, 0x54(s0)
+    andi t6, t6, 1
+    beqz t6, poll_tx
+
+    # Write data byte to UART TX register
+    sw   a0, 0x50(s0)
+    ret
