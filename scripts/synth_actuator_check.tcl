@@ -17,8 +17,8 @@ synth_design -top actuator_controller -part xc7a100tcsg324-1 -mode out_of_contex
 # Constraints: 50 MHz system clock (20.000 ns period)
 create_clock -period 20.000 -name clk [get_ports clk]
 
-set_input_delay  -clock clk 0.0 [get_ports [list reset_n sw* aeb_trigger sign_id* confidence* conv2d_busy filter_mode_mmio* edge_threshold_mmio* mmio_override_en]]
-set_output_delay -clock clk 0.0 [get_ports [list filter_mode* edge_threshold* manual_brake_override split_screen_enable led*]]
+set_input_delay  -clock clk 0.0 [get_ports [list reset_n aeb_hardware_trip detected_sign_id* manual_brake_override* manual_rgb_enable manual_rgb_color* mmio_led_data* board_switches*]]
+set_output_delay -clock clk 0.0 [get_ports [list rgb_led_red rgb_led_green rgb_led_blue board_leds* effective_aeb_active filter_mode_switch* threshold_switch* switch_override_enable]]
 
 # Report resource and timing metrics
 report_utilization -file scripts/actuator_utilization.rpt

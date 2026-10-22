@@ -17,8 +17,8 @@ synth_design -top seven_seg_driver -part xc7a100tcsg324-1 -mode out_of_context
 # Constraints: 50 MHz system clock (20.000 ns period)
 create_clock -period 20.000 -name clk [get_ports clk]
 
-set_input_delay  -clock clk 0.0 [get_ports [list reset_n speed_data* status_code* aeb_trigger]]
-set_output_delay -clock clk 0.0 [get_ports [list anode* cathode* dp rgb_led*]]
+set_input_delay  -clock clk 0.0 [get_ports [list reset_n digits_low* digits_high* decimal_points*]]
+set_output_delay -clock clk 0.0 [get_ports [list anode* cathode* dp]]
 
 # Report resource and timing metrics
 report_utilization -file scripts/seven_seg_utilization.rpt

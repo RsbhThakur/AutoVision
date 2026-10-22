@@ -43,26 +43,34 @@ module tb_edge_classifier;
     // -------------------------------------------------------------------------
     // Instantiate Device Under Test
     // -------------------------------------------------------------------------
+    wire [15:0] full_conf;
+    wire [7:0]  xmin, ymin, xmax, ymax;
+    assign bbox_coords = {xmin, ymin, xmax, ymax};
+    assign confidence  = full_conf[7:0];
+
     edge_classifier #(
         .FRAME_WIDTH  (160),
         .FRAME_HEIGHT (120),
         .MIN_EDGES    (24),
         .AEB_Y_ROI    (60)
     ) dut (
-        .clk                (clk),
-        .reset_n            (reset_n),
-        .pixel_valid        (pixel_valid),
-        .pixel_is_edge      (pixel_is_edge),
-        .pixel_x            (pixel_x),
-        .pixel_y            (pixel_y),
-        .frame_start        (frame_start),
-        .aeb_clear          (aeb_clear),
-        .sign_id            (sign_id),
-        .confidence         (confidence),
-        .bbox_valid         (bbox_valid),
-        .bbox_coords        (bbox_coords),
-        .aeb_trigger        (aeb_trigger),
-        .aeb_latency_cycles (aeb_latency_cycles)
+        .clk              (clk),
+        .reset_n          (reset_n),
+        .enable           (1'b1),
+        .pixel_valid_in   (pixel_valid),
+        .edge_pixel_in    (pixel_is_edge ? 8'hFF : 8'h00),
+        .frame_tick       (frame_start),
+        .pixel_x_in       (pixel_x),
+        .pixel_y_in       (pixel_y),
+        .aeb_clear_in     (aeb_clear),
+        .detected_sign_id (sign_id),
+        .confidence       (full_conf),
+        .bbox_valid       (bbox_valid),
+        .bbox_xmin        (xmin),
+        .bbox_ymin        (ymin),
+        .bbox_xmax        (xmax),
+        .bbox_ymax        (ymax),
+        .aeb_trigger      (aeb_trigger)
     );
 
     // 25.0 MHz video clock (40 ns period)

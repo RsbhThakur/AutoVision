@@ -42,25 +42,32 @@ module tb_actuator_controller;
     // -------------------------------------------------------------------------
     // Instantiate DUT with fast simulation debounce interval
     // -------------------------------------------------------------------------
-    actuator_controller #(
-        .CLK_FREQ_HZ (50_000_000),
-        .DEBOUNCE_MS (1) // 1 ms fast debounce for simulation (50,000 cycles)
-    ) dut (
-        .clk                   (clk),
-        .reset_n               (reset_n),
-        .sw                    (sw),
-        .aeb_trigger           (aeb_trigger),
-        .sign_id               (sign_id),
-        .confidence            (confidence),
-        .conv2d_busy           (conv2d_busy),
-        .filter_mode_mmio      (filter_mode_mmio),
-        .edge_threshold_mmio   (edge_threshold_mmio),
-        .mmio_override_en      (mmio_override_en),
-        .filter_mode           (filter_mode),
-        .edge_threshold        (edge_threshold),
-        .manual_brake_override (manual_brake_override),
-        .split_screen_enable   (split_screen_enable),
-        .led                   (led)
+    wire rgb_red, rgb_green, rgb_blue;
+    wire eff_aeb;
+
+    assign manual_brake_override = sw[10];
+    assign split_screen_enable   = sw[15];
+    assign filter_mode           = mmio_override_en ? filter_mode_mmio : sw[1:0];
+    assign edge_threshold        = mmio_override_en ? edge_threshold_mmio : sw[9:2];
+
+    actuator_controller dut (
+        .clk                    (clk),
+        .reset_n                (reset_n),
+        .aeb_hardware_trip      (aeb_trigger),
+        .detected_sign_id       (sign_id),
+        .manual_brake_override  (manual_brake_override ? 2'b01 : 2'b00),
+        .manual_rgb_enable      (1'b0),
+        .manual_rgb_color       (3'b000),
+        .mmio_led_data          ({filter_mode_mmio, edge_threshold_mmio, 6'b000000}),
+        .board_switches         (sw),
+        .rgb_led_red            (rgb_red),
+        .rgb_led_green          (rgb_green),
+        .rgb_led_blue           (rgb_blue),
+        .board_leds             (led),
+        .effective_aeb_active   (eff_aeb),
+        .filter_mode_switch     (),
+        .threshold_switch       (),
+        .switch_override_enable ()
     );
 
     // 50 MHz clock

@@ -15,13 +15,13 @@ read_verilog rtl/video/frame_buffer.v
 synth_design -top frame_buffer -part xc7a100tcsg324-1 -mode out_of_context
 
 # Constraints: 50 MHz write domain (20.000 ns) and 25 MHz read domain (40.000 ns)
-create_clock -period 20.000 -name clk_write [get_ports clk_write]
-create_clock -period 40.000 -name clk_read  [get_ports clk_read]
-set_clock_groups -asynchronous -group [get_clocks clk_write] -group [get_clocks clk_read]
+create_clock -period 20.000 -name clk_a [get_ports clk_a]
+create_clock -period 40.000 -name clk_b [get_ports clk_b]
+set_clock_groups -asynchronous -group [get_clocks clk_a] -group [get_clocks clk_b]
 
-set_input_delay  -clock clk_write 0.0 [get_ports [list we waddr* wdata*]]
-set_input_delay  -clock clk_read  0.0 [get_ports [list raddr*]]
-set_output_delay -clock clk_read  0.0 [get_ports [list rdata*]]
+set_input_delay  -clock clk_a 0.0 [get_ports [list we_a addr_a* din_a*]]
+set_input_delay  -clock clk_b 0.0 [get_ports [list addr_b*]]
+set_output_delay -clock clk_b 0.0 [get_ports [list dout_b*]]
 
 # Report resource and timing metrics
 report_utilization -file scripts/frame_buffer_utilization.rpt

@@ -47,28 +47,49 @@ module tb_vga_controller;
     integer cycle;
 
     // -------------------------------------------------------------------------
-    // Instantiate DUT
+    // Instantiate DUT (Timing Controller + Split-Screen Compositor)
     // -------------------------------------------------------------------------
-    vga_controller #(
+    wire video_active;
+    wire frame_tick;
+
+    vga_controller u_timing (
+        .clk_vga      (clk_25mhz),
+        .reset_n      (reset_n),
+        .hsync        (vga_hsync),
+        .vsync        (vga_vsync),
+        .video_active (video_active),
+        .pixel_x      (pixel_x),
+        .pixel_y      (pixel_y),
+        .frame_tick   (frame_tick)
+    );
+
+    wire [7:0] bbox_xmin = bbox_coords[31:24];
+    wire [7:0] bbox_ymin = bbox_coords[23:16];
+    wire [7:0] bbox_xmax = bbox_coords[15:8];
+    wire [7:0] bbox_ymax = bbox_coords[7:0];
+
+    split_screen_mux #(
         .FRAME_WIDTH  (160),
         .FRAME_HEIGHT (120)
-    ) dut (
-        .clk_25mhz     (clk_25mhz),
-        .reset_n       (reset_n),
-        .raw_pixel     (raw_pixel),
-        .edge_pixel    (edge_pixel),
-        .sign_detected (sign_detected),
-        .bbox_coords   (bbox_coords),
-        .vga_hsync     (vga_hsync),
-        .vga_vsync     (vga_vsync),
-        .vga_r         (vga_r),
-        .vga_g         (vga_g),
-        .vga_b         (vga_b),
-        .pixel_x       (pixel_x),
-        .pixel_y       (pixel_y),
-        .sign_id       (sign_id),
-        .aeb_trigger   (aeb_trigger),
-        .fb_addr       (fb_addr)
+    ) u_compositor (
+        .clk_vga        (clk_25mhz),
+        .reset_n        (reset_n),
+        .video_active   (video_active),
+        .pixel_x        (pixel_x),
+        .pixel_y        (pixel_y),
+        .raw_pixel      (raw_pixel),
+        .edge_pixel     (edge_pixel),
+        .bbox_valid     (sign_detected),
+        .bbox_xmin      (bbox_xmin),
+        .bbox_ymin      (bbox_ymin),
+        .bbox_xmax      (bbox_xmax),
+        .bbox_ymax      (bbox_ymax),
+        .aeb_active     (aeb_trigger),
+        .sign_id        (sign_id),
+        .vram_read_addr (fb_addr),
+        .vga_r          (vga_r),
+        .vga_g          (vga_g),
+        .vga_b          (vga_b)
     );
 
     // 25.0 MHz clock (40 ns period)

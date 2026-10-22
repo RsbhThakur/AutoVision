@@ -15,27 +15,36 @@ echo ===========================================================================
 
 cd /d "%~dp0.."
 
+set VIVADO_BIN=
 where xvlog >nul 2>nul
 if %errorlevel% equ 0 (
-    echo [FOUND] AMD Vivado Simulator toolchain detected in PATH.
+    set VIVADO_BIN=
+) else if exist "D:\AMDDesignTools\2025.2\Vivado\bin\xvlog.bat" (
+    set "VIVADO_BIN=D:\AMDDesignTools\2025.2\Vivado\bin\"
+) else if exist "C:\Xilinx\Vivado\2025.2\bin\xvlog.bat" (
+    set "VIVADO_BIN=C:\Xilinx\Vivado\2025.2\bin\"
+)
+
+if defined VIVADO_BIN (
+    echo [FOUND] AMD Vivado Simulator toolchain detected.
     echo Running xvlog / xelab / xsim pipeline...
     
-    call xvlog -i rtl/accelerators rtl/accelerators/conv2d_line_buffer.v rtl/accelerators/conv2d_engine.v tb/tb_conv2d.v > vivado_conv2d_compile.log 2>&1
+    call "%VIVADO_BIN%xvlog.bat" -i rtl/accelerators rtl/accelerators/conv2d_line_buffer.v rtl/accelerators/conv2d_engine.v tb/tb_conv2d.v > vivado_conv2d_compile.log 2>&1
     if !errorlevel! neq 0 (
         echo [ERROR] xvlog compilation failed. See vivado_conv2d_compile.log
         type vivado_conv2d_compile.log
         exit /b 1
     )
     
-    call xelab -top tb_conv2d -snapshot tb_conv2d_snap -timescale 1ns/1ps > vivado_conv2d_elab.log 2>&1
+    call "%VIVADO_BIN%xelab.bat" -top tb_conv2d -snapshot tb_conv2d_snap -timescale 1ns/1ps > vivado_conv2d_elab.log 2>&1
     if !errorlevel! neq 0 (
         echo [ERROR] xelab elaboration failed. See vivado_conv2d_elab.log
         type vivado_conv2d_elab.log
         exit /b 1
     )
     
-    call xsim tb_conv2d_snap -R
-    exit /b %errorlevel%
+    call "%VIVADO_BIN%xsim.bat" tb_conv2d_snap -R
+    exit /b !errorlevel!
 )
 
 where iverilog >nul 2>nul

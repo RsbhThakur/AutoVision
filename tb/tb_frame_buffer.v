@@ -53,13 +53,14 @@ module tb_frame_buffer;
         .ADDR_WIDTH   (ADDR_WIDTH),
         .DATA_WIDTH   (DATA_WIDTH)
     ) dut (
-        .clk_write (clk_write),
-        .we        (we),
-        .waddr     (waddr),
-        .wdata     (wdata),
-        .clk_read  (clk_read),
-        .raddr     (raddr),
-        .rdata     (rdata)
+        .clk_a  (clk_write),
+        .we_a   (we),
+        .addr_a (waddr),
+        .din_a  (wdata),
+        .dout_a (),
+        .clk_b  (clk_read),
+        .addr_b (raddr),
+        .dout_b (rdata)
     );
 
     // -------------------------------------------------------------------------

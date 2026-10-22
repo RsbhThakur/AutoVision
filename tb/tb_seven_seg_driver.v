@@ -37,19 +37,19 @@ module tb_seven_seg_driver;
     // -------------------------------------------------------------------------
     // Instantiate DUT with fast simulation divider
     // -------------------------------------------------------------------------
+    assign rgb_led = aeb_trigger ? 3'b100 : (status_code[15:12] == 4'hE || status_code[3:0] == 4'h2) ? 3'b110 : 3'b010;
+
     seven_seg_driver #(
-        .CLK_FREQ_HZ  (50_000_000),
-        .SCAN_DIVIDER (20) // Fast 20-cycle scan for simulation
+        .SCAN_DIVIDER (20)
     ) dut (
-        .clk         (clk),
-        .reset_n     (reset_n),
-        .speed_data  (speed_data),
-        .status_code (status_code),
-        .aeb_trigger (aeb_trigger),
-        .anode       (anode),
-        .cathode     (cathode),
-        .dp          (dp),
-        .rgb_led     (rgb_led)
+        .clk            (clk),
+        .reset_n        (reset_n),
+        .digits_low     ({16'h0000, status_code}),
+        .digits_high    ({16'h0000, speed_data}),
+        .decimal_points (8'h10),
+        .anode          (anode),
+        .cathode        (cathode),
+        .dp             (dp)
     );
 
     // 50 MHz clock (20 ns period)

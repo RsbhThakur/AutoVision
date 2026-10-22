@@ -17,8 +17,8 @@ synth_design -top edge_classifier -part xc7a100tcsg324-1 -mode out_of_context
 # Constraints: 25.0 MHz video clock (40.000 ns period)
 create_clock -period 40.000 -name clk [get_ports clk]
 
-set_input_delay  -clock clk 0.0 [get_ports [list reset_n pixel_valid pixel_is_edge pixel_x* pixel_y* frame_start aeb_clear]]
-set_output_delay -clock clk 0.0 [get_ports [list sign_id* confidence* bbox_valid bbox_coords* aeb_trigger aeb_latency_cycles*]]
+set_input_delay  -clock clk 0.0 [get_ports [list reset_n enable pixel_valid_in edge_pixel_in* frame_tick pixel_x_in* pixel_y_in* aeb_clear_in]]
+set_output_delay -clock clk 0.0 [get_ports [list detected_sign_id* confidence* bbox_valid bbox_xmin* bbox_ymin* bbox_xmax* bbox_ymax* aeb_trigger]]
 
 # Report resource and timing metrics
 report_utilization -file scripts/classifier_utilization.rpt

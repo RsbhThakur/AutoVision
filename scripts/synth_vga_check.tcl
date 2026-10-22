@@ -16,10 +16,10 @@ read_verilog rtl/video/vga_controller.v
 synth_design -top vga_controller -part xc7a100tcsg324-1 -mode out_of_context
 
 # Constraints: 25.175 MHz pixel clock (39.722 ns period, conservative 40.000 ns)
-create_clock -period 40.000 -name clk_25mhz [get_ports clk_25mhz]
+create_clock -period 40.000 -name clk_vga [get_ports clk_vga]
 
-set_input_delay  -clock clk_25mhz 0.0 [get_ports [list reset_n raw_pixel* edge_pixel* sign_detected bbox_coords* sign_id* aeb_trigger]]
-set_output_delay -clock clk_25mhz 0.0 [get_ports [list vga_hsync vga_vsync vga_r* vga_g* vga_b* pixel_x* pixel_y* fb_addr*]]
+set_input_delay  -clock clk_vga 0.0 [get_ports [list reset_n]]
+set_output_delay -clock clk_vga 0.0 [get_ports [list hsync vsync video_active pixel_x* pixel_y* frame_tick]]
 
 # Report resource and timing metrics
 report_utilization -file scripts/vga_utilization.rpt
