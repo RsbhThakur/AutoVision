@@ -28,7 +28,7 @@ puts "==========================================================================
 # ------------------------------------------------------------------------------
 # 1. Read Verilog Sources & Design Constraints
 # ------------------------------------------------------------------------------
-puts "--> [STEP 1/7] Ingesting Synthesizable RTL Hierarchy..."
+puts "--> \[STEP 1/7\] Ingesting Synthesizable RTL Hierarchy..."
 
 # Core RV32IM processor datapath
 read_verilog [glob "$REPO_ROOT/rtl/core/*.v"]
@@ -52,7 +52,7 @@ read_xdc "$REPO_ROOT/constr/nexys_a7_100t.xdc"
 # ------------------------------------------------------------------------------
 # 2. RTL Synthesis
 # ------------------------------------------------------------------------------
-puts "\n--> [STEP 2/7] Running RTL Synthesis for $TOP_MODULE..."
+puts "\n--> \[STEP 2/7\] Running RTL Synthesis for $TOP_MODULE..."
 synth_design -top $TOP_MODULE -part $PART_NAME -directive Default
 
 write_checkpoint -force "$BUILD_DIR/post_synth.dcp"
@@ -61,13 +61,13 @@ report_utilization -file "$REPORTS_DIR/post_synth_utilization.rpt"
 # ------------------------------------------------------------------------------
 # 3. Logic Optimization (opt_design)
 # ------------------------------------------------------------------------------
-puts "\n--> [STEP 3/7] Running Logic Optimization (opt_design)..."
+puts "\n--> \[STEP 3/7\] Running Logic Optimization (opt_design)..."
 opt_design -directive Default
 
 # ------------------------------------------------------------------------------
 # 4. Placement (place_design)
 # ------------------------------------------------------------------------------
-puts "\n--> [STEP 4/7] Running Physical Placement (place_design)..."
+puts "\n--> \[STEP 4/7\] Running Physical Placement (place_design)..."
 place_design -directive Default
 
 write_checkpoint -force "$BUILD_DIR/post_place.dcp"
@@ -75,7 +75,7 @@ write_checkpoint -force "$BUILD_DIR/post_place.dcp"
 # ------------------------------------------------------------------------------
 # 5. Routing (route_design)
 # ------------------------------------------------------------------------------
-puts "\n--> [STEP 5/7] Executing Physical Routing (route_design)..."
+puts "\n--> \[STEP 5/7\] Executing Physical Routing (route_design)..."
 route_design -directive Default
 
 write_checkpoint -force "$BUILD_DIR/post_route.dcp"
@@ -83,7 +83,7 @@ write_checkpoint -force "$BUILD_DIR/post_route.dcp"
 # ------------------------------------------------------------------------------
 # 6. Detailed Timing & Resource Verification Reports
 # ------------------------------------------------------------------------------
-puts "\n--> [STEP 6/7] Generating Comprehensive Hardware Verification Reports..."
+puts "\n--> \[STEP 6/7\] Generating Comprehensive Hardware Verification Reports..."
 report_utilization -file "$REPORTS_DIR/utilization.rpt" -hierarchical
 report_timing_summary -file "$REPORTS_DIR/timing_summary.rpt" -max_paths 10
 report_clock_interaction -file "$REPORTS_DIR/clock_interaction.rpt"
@@ -114,11 +114,11 @@ if {$wns < 0.0} {
 # ------------------------------------------------------------------------------
 # 7. Write Hardware FPGA Configuration Bitstream
 # ------------------------------------------------------------------------------
-puts "\n--> [STEP 7/7] Generating FPGA Bitstream for Digilent Nexys A7-100T..."
+puts "\n--> \[STEP 7/7\] Generating FPGA Bitstream for Digilent Nexys A7-100T..."
 write_bitstream -force "$BUILD_DIR/autovision_top_nexys.bit"
 
 puts "\n=============================================================================="
-puts " [BUILD COMPLETE: 100% SUCCESS]"
+puts " \[BUILD COMPLETE: 100% SUCCESS\]"
 puts " Bitstream Generated: $BUILD_DIR/autovision_top_nexys.bit"
 puts " Master Reports Saved in: $REPORTS_DIR/"
 puts "==============================================================================\n"

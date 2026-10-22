@@ -20,12 +20,14 @@
 .Xil/
 hd_visual/
 xsim.dir/
+clockInfo.txt
 *.jou
 *.log
 *.str
 *.pb
 *.dcp
 *.rpt
+!reports/*.rpt
 *.wdb
 *.wcfg.bak
 dfx_runtime.txt

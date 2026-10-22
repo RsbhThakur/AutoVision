@@ -9,7 +9,7 @@ REM Academic Standard: IIT Guwahati Advanced Computer Architecture (10/10 Target
 REM ==============================================================================
 
 echo ==============================================================================
-echo [AUTIVISION-CI] Launching Full Physical Implementation & 50 MHz Timing Closure
+echo [AUTIVISION-CI] Launching Full Physical Implementation and 50 MHz Timing Closure
 echo Academic Standard: IIT Guwahati Computer Architecture Laboratory
 echo ==============================================================================
 
