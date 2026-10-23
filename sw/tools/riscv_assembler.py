@@ -279,8 +279,11 @@ def assemble_file(src_path, hex_path=None, bin_path=None, lst_path=None):
 
         # Calculate instruction size in bytes
         if mn.lower() == 'li':
-            # Could be 4 or 8 bytes
-            size = 8
+            try:
+                val = parse_imm(args[1])
+                size = 4 if -2048 <= val <= 2047 else 8
+            except Exception:
+                size = 8
         else:
             size = 4
 

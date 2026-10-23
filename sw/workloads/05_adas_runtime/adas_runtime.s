@@ -158,6 +158,8 @@ update_hud:
     # Packet Format (15 bytes):
     # [0xAA, 0x55, seq_lo, seq_hi, sign_id, conf_lo, conf_hi, speed, limit, aeb, xmin, ymin, xmax, ymax, chk]
     # -------------------------------------------------------------------------
+    addi s4, zero, 0          # Initialize checksum accumulator
+
     addi a0, zero, 0xAA
     jal  ra, uart_tx_char
     addi a0, zero, 0x55
@@ -204,9 +206,9 @@ update_hud:
     andi a0, a0, 0xFF         # ymax
     jal  ra, uart_tx_char
 
-    # Simple Checksum
-    addi a0, zero, 0x5A
-    jal  ra, uart_tx_char
+    # Transmit Final XOR Checksum (s4)
+    addi a0, s4, 0
+    jal  ra, uart_tx_raw
 
     # Increment sequence counter
     addi s3, s3, 1
@@ -214,7 +216,7 @@ update_hud:
     # -------------------------------------------------------------------------
     # Step E: Inter-frame Delay Loop (~60 Hz)
     # -------------------------------------------------------------------------
-    addi t0, zero, 500
+    addi t0, zero, 10
 delay_loop:
     addi t0, t0, -1
     bnez t0, delay_loop
@@ -233,6 +235,16 @@ poll_tx:
     andi t6, t6, 1
     beqz t6, poll_tx
 
-    # Write data byte to UART TX register
+    # Write data byte to UART TX register and update checksum accumulator (s4)
+    sw   a0, 0x50(s0)
+    xor  s4, s4, a0
+    ret
+
+uart_tx_raw:
+poll_tx_raw:
+    lw   t6, 0x54(s0)
+    andi t6, t6, 1
+    beqz t6, poll_tx_raw
+
     sw   a0, 0x50(s0)
     ret
