@@ -273,6 +273,10 @@ def assemble_file(src_path, hex_path=None, bin_path=None, lst_path=None):
         mn = tokens[0]
         args = [t for t in tokens[1:] if t]
 
+        # Ignore assembler directives (e.g. .global, .section, .align)
+        if mn.startswith('.'):
+            continue
+
         # Calculate instruction size in bytes
         if mn.lower() == 'li':
             # Could be 4 or 8 bytes
