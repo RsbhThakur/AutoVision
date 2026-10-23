@@ -133,10 +133,33 @@ def run_verilog_code_audit():
         "scripts/run_soc_sim.bat",
         "scripts/run_25c_sim.bat",
         "scripts/build_bitstream.tcl",
+        # WP-18: Embedded C ADAS Firmware & Host PC Streaming Bridge (Rishabh Thakur)
+        "sw/include/autovision_mmio.h",
+        "sw/drivers/uart.h",
+        "sw/drivers/uart.c",
+        "sw/drivers/telemetry.h",
+        "sw/drivers/telemetry.c",
+        "sw/drivers/adas.h",
+        "sw/drivers/adas.c",
+        "sw/workloads/05_adas_runtime/adas_runtime.c",
+        "sw/workloads/05_adas_runtime/adas_runtime.s",
+        "sw/workloads/05_adas_runtime/crt0.s",
+        "sw/tools/riscv_assembler.py",
+        "sw/tools/telemetry_codec.py",
+        "sw/tools/generate_road_dataset.py",
+        "sw/tests/test_uart_telemetry.py",
+        "sw/tests/test_adas_firmware.py",
+        "assets/imem_adas.hex",
+        "assets/traffic_demo_drive.avi",
+        "scripts/host_pc_demo.py",
+        "scripts/program_fpga.tcl",
+        "scripts/run_host_demo.bat",
+        "scripts/run_mock_demo.bat",
         # Verification Documents & Master Runners
         "docs/verification_report_wp05_wp09.md",
         "docs/verification_report_wp10_wp13.md",
         "docs/verification_report_wp14_wp17.md",
+        "docs/verification_report_wp18_firmware_demo.md",
         "scripts/cycle_sim_hardware.py",
         "scripts/run_all_sims.bat"
     ]
@@ -165,9 +188,30 @@ def run_hardware_cycle_simulation():
         return False
     return True
 
+def run_firmware_telemetry_validation():
+    print("\n[STEP 5/5] Running Embedded Firmware Execution & Telemetry Suite (WP-18)...")
+    res1 = subprocess.run([sys.executable, "sw/tests/test_uart_telemetry.py"], capture_output=True, text=True)
+    print(res1.stdout)
+    if res1.returncode != 0:
+        print(res1.stderr)
+        return False
+        
+    res2 = subprocess.run([sys.executable, "sw/tests/test_adas_firmware.py"], capture_output=True, text=True)
+    print(res2.stdout)
+    if res2.returncode != 0:
+        print(res2.stderr)
+        return False
+
+    res3 = subprocess.run([sys.executable, "scripts/host_pc_demo.py", "--headless", "--frames", "60"], capture_output=True, text=True)
+    print(res3.stdout)
+    if res3.returncode != 0:
+        print(res3.stderr)
+        return False
+    return True
+
 def main():
     print("==================================================================")
-    print(" AutoVision-RISC-V: Issues #5-#17 Full Regression Auditor")
+    print(" AutoVision-RISC-V: Issues #5-#18 Full Capstone Regression Auditor")
     print(" Assignee: Sarthak Khot (s.khot@iitg.ac.in) & Architecture Team")
     print(" Academic Standard: IIT Guwahati Advanced Computer Architecture")
     print("==================================================================")
@@ -176,10 +220,11 @@ def main():
     step2 = run_conv2d_python_validation()
     step3 = run_verilog_code_audit()
     step4 = run_hardware_cycle_simulation()
+    step5 = run_firmware_telemetry_validation()
 
     print("\n==================================================================")
-    if step1 and step2 and step3 and step4:
-        print(" [ALL REGRESSION TESTS PASSED] Issues #5 to #17 Verified 100%!")
+    if step1 and step2 and step3 and step4 and step5:
+        print(" [ALL REGRESSION TESTS PASSED] Issues #5 to #18 Verified 100%!")
         print(" Modules: Core, Dividers, Line Buffers, Conv2D, Frame Buffer, VGA,")
         print("          Edge-AI Classifier, AEB Trip, 7-Segment, Actuators,")
         print("          V2X Cipher, MMIO Crossbar, UART, Integrated SoC Top")
