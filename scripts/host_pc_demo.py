@@ -213,7 +213,7 @@ def main():
     parser.add_argument("--port", type=str, default=None, help="Serial port (e.g. COM3 or /dev/ttyUSB0)")
     parser.add_argument("--baud", type=int, default=115200, help="Baud rate (default: 115200)")
     parser.add_argument("--video", type=str, default=None, help="Path to video file")
-    parser.add_argument("--mock", action="store_true", default=True, help="Run mock FPGA simulation")
+    parser.add_argument("--mock", action="store_true", default=False, help="Run mock FPGA simulation")
     parser.add_argument("--headless", action="store_true", help="Run without opening GUI window")
     parser.add_argument("--frames", type=int, default=120, help="Number of frames to process in headless mode")
     args = parser.parse_args()
@@ -226,6 +226,23 @@ def main():
     mock_fpga = MockFPGABridge()
     decoder = StreamDecoder()
     frame_gen = SyntheticFrameGenerator()
+
+    ser = None
+    if args.port and not args.mock:
+        try:
+            import serial
+            ser = serial.Serial(args.port, args.baud, timeout=0.005)
+            print(f"[HARDWARE LINK] Connected to physical FPGA board on {args.port} @ {args.baud} baud!")
+        except Exception as e:
+            print(f"[WARNING] Could not open {args.port}: {e}. Falling back to mock simulation.")
+            ser = None
+
+    cap = None
+    if args.video and os.path.exists(args.video):
+        cap = cv2.VideoCapture(args.video)
+        print(f"[VIDEO] Streaming from file: {args.video}")
+
+    latest_telem = TelemetryPacket(speed=60, limit=60)
 
     # Demonstration scenario timeline (Frame index -> Sign ID)
     # 0..30: CLEAR (60 km/h)
@@ -251,14 +268,35 @@ def main():
     while True:
         frame_start = time.time()
         scenario = get_scenario_for_frame(frame_count)
-        raw_frame = frame_gen.next_frame(scenario)
+        if cap is not None and cap.isOpened():
+            ret, frame = cap.read()
+            if not ret or frame is None:
+                cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
+                ret, frame = cap.read()
+            if ret and frame is not None:
+                if len(frame.shape) == 3:
+                    raw_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+                else:
+                    raw_frame = frame
+                raw_frame = cv2.resize(raw_frame, (FRAME_WIDTH, FRAME_HEIGHT))
+            else:
+                raw_frame = frame_gen.next_frame(scenario)
+        else:
+            raw_frame = frame_gen.next_frame(scenario)
 
-        # In mock mode, feed FPGA simulation
-        mock_fpga.set_detected_scenario(scenario)
-        pkt_bytes = mock_fpga.generate_packet()
-        packets = decoder.feed(pkt_bytes)
-
-        active_telem = packets[-1] if packets else TelemetryPacket(speed=60, limit=60)
+        if ser is not None:
+            data = ser.read(512)
+            if data:
+                packets = decoder.feed(data)
+                if packets:
+                    latest_telem = packets[-1]
+            active_telem = latest_telem
+        else:
+            # In mock mode, feed FPGA simulation
+            mock_fpga.set_detected_scenario(scenario)
+            pkt_bytes = mock_fpga.generate_packet()
+            packets = decoder.feed(pkt_bytes)
+            active_telem = packets[-1] if packets else TelemetryPacket(speed=60, limit=60)
 
         frame_count += 1
         elapsed = time.time() - start_time
@@ -275,6 +313,11 @@ def main():
                 print(f"  [FRAME {frame_count:04d}] Scene: {active_telem.sign_name:<20} | Speed: {active_telem.speed:2d} km/h | AEB: {bool(active_telem.aeb_active)}")
             if frame_count >= args.frames:
                 break
+
+    if ser is not None:
+        ser.close()
+    if cap is not None:
+        cap.release()
 
     print(f"\n[DONE] Successfully processed {frame_count} frames at {current_fps:.1f} FPS.")
     print("All Host PC streaming bridge tests verified with zero errors!")

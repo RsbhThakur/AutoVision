@@ -187,7 +187,8 @@ module autovision_top_nexys (
     autovision_soc #(
         .FRAME_WIDTH      (160),
         .FRAME_HEIGHT     (120),
-        .DEFAULT_BAUD_DIV (434)  // 50 MHz / 115200 baud = 434.028
+        .DEFAULT_BAUD_DIV (434),  // 50 MHz / 115200 baud = 434.028
+        .IMEM_HEX_FILE    ("imem_adas.hex")
     ) u_autovision_soc (
         .clk              (clk_50m),
         .clk_vga          (clk_25m),

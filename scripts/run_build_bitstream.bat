@@ -19,6 +19,8 @@ set VIVADO_CMD=
 where vivado >nul 2>nul
 if %errorlevel% equ 0 (
     set "VIVADO_CMD=vivado"
+) else if exist "C:\AMDDesignTools\2025.2\Vivado\bin\vivado.bat" (
+    set "VIVADO_CMD=C:\AMDDesignTools\2025.2\Vivado\bin\vivado.bat"
 ) else if exist "D:\AMDDesignTools\2025.2\Vivado\bin\vivado.bat" (
     set "VIVADO_CMD=D:\AMDDesignTools\2025.2\Vivado\bin\vivado.bat"
 ) else if exist "C:\Xilinx\Vivado\2025.2\bin\vivado.bat" (

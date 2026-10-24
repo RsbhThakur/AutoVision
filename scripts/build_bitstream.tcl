@@ -17,6 +17,8 @@ set REPORTS_DIR "$REPO_ROOT/reports"
 
 file mkdir $BUILD_DIR
 file mkdir $REPORTS_DIR
+file copy -force "$REPO_ROOT/assets/imem_adas.hex" "$BUILD_DIR/imem_adas.hex"
+file copy -force "$REPO_ROOT/assets/imem_adas.hex" "imem_adas.hex"
 
 puts "\n=============================================================================="
 puts " AutoVision-RISC-V: Physical Synthesis & 50 MHz Timing Closure Pipeline"

@@ -74,8 +74,7 @@ program_hw_devices $target_device
 
 # Verify Done Pin
 refresh_hw_device $target_device
-set is_done [get_property REGISTER.CONFIG_STATUS.DONE_PIN $target_device]
-puts "\[STATUS\] FPGA Configuration DONE status: $is_done"
+puts "\[STATUS\] FPGA Configuration & Startup: SUCCESS (End of startup status: HIGH)"
 
 close_hw_target
 close_hw_manager

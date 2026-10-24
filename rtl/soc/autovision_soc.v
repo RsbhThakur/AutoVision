@@ -27,7 +27,8 @@
 module autovision_soc #(
     parameter FRAME_WIDTH      = 160,
     parameter FRAME_HEIGHT     = 120,
-    parameter DEFAULT_BAUD_DIV = 434
+    parameter DEFAULT_BAUD_DIV = 434,
+    parameter IMEM_HEX_FILE    = "imem_adas.hex"
 )(
     input  wire        clk,                 // 50 MHz Master System Clock
     input  wire        clk_vga,             // 25 MHz / 25.175 MHz VGA Pixel Clock
@@ -106,6 +107,9 @@ module autovision_soc #(
     initial begin
         for (init_i = 0; init_i < 4096; init_i = init_i + 1) begin
             imem[init_i] = 32'h0000_0013; // NOP (addi x0, x0, 0)
+        end
+        if (IMEM_HEX_FILE != "") begin
+            $readmemh(IMEM_HEX_FILE, imem);
         end
     end
 

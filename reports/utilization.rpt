@@ -1,9 +1,9 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
 ---------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025
-| Date         : Mon Oct 19 23:29:34 2026
-| Host         : LAPTOP-8AKDESI6 running 64-bit major release  (build 9200)
-| Command      : report_utilization -file D:/HLProject/AutoVision/reports/utilization.rpt -hierarchical
+| Date         : Fri Oct 23 15:23:07 2026
+| Host         : LAPTOP-81I962LI running 64-bit major release  (build 9200)
+| Command      : report_utilization -file C:/Users/risha/OneDrive/Desktop/AutoVision/reports/utilization.rpt -hierarchical
 | Design       : autovision_top_nexys
 | Device       : xc7a100tcsg324-1
 | Speed File   : -1
@@ -22,15 +22,20 @@ Table of Contents
 +--------------------------+--------------------+------------+------------+---------+------+------+--------+--------+------------+
 |         Instance         |       Module       | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs | RAMB36 | RAMB18 | DSP Blocks |
 +--------------------------+--------------------+------------+------------+---------+------+------+--------+--------+------------+
-| autovision_top_nexys     |              (top) |       1395 |       1395 |       0 |    0 | 3050 |      4 |      0 |          0 |
+| autovision_top_nexys     |              (top) |       6040 |       3992 |    2048 |    0 | 4404 |      8 |      0 |          4 |
 |   (autovision_top_nexys) |              (top) |          4 |          4 |       0 |    0 |   29 |      0 |      0 |          0 |
-|   u_autovision_soc       |     autovision_soc |       1391 |       1391 |       0 |    0 | 3021 |      4 |      0 |          0 |
-|     u_vga_timing         |     vga_controller |        102 |        102 |       0 |    0 |   44 |      0 |      0 |          0 |
-|     u_classifier         |    edge_classifier |        149 |        149 |       0 |    0 |  151 |      0 |      0 |          0 |
-|     u_conv2d             |      conv2d_engine |       1039 |       1039 |       0 |    0 | 2687 |      0 |      0 |          0 |
-|       (u_conv2d)         |      conv2d_engine |        150 |        150 |       0 |    0 |   93 |      0 |      0 |          0 |
+|   u_autovision_soc       |     autovision_soc |       6036 |       3988 |    2048 |    0 | 4375 |      8 |      0 |          4 |
+|     (u_autovision_soc)   |     autovision_soc |       2150 |        102 |    2048 |    0 |  163 |      0 |      0 |          0 |
+|     u_conv2d             |      conv2d_engine |       1032 |       1032 |       0 |    0 | 2670 |      0 |      0 |          0 |
+|       (u_conv2d)         |      conv2d_engine |        143 |        143 |       0 |    0 |   76 |      0 |      0 |          0 |
 |       u_line_buf         | conv2d_line_buffer |        889 |        889 |       0 |    0 | 2594 |      0 |      0 |          0 |
-|     u_uart               |   uart_transceiver |         74 |         74 |       0 |    0 |   62 |      0 |      0 |          0 |
+|     u_core               |         riscv_core |       2622 |       2622 |       0 |    0 | 1345 |      0 |      0 |          4 |
+|       u_id_ex_stage      |        id_ex_stage |       1695 |       1695 |       0 |    0 | 1243 |      0 |      0 |          4 |
+|         (u_id_ex_stage)  |        id_ex_stage |        617 |        617 |       0 |    0 | 1100 |      0 |      0 |          0 |
+|         u_divider        |            divider |       1032 |       1032 |       0 |    0 |  143 |      0 |      0 |          0 |
+|       u_if_stage         |           if_stage |        928 |        928 |       0 |    0 |  102 |      0 |      0 |          0 |
+|     u_uart               |   uart_transceiver |         98 |         98 |       0 |    0 |   70 |      0 |      0 |          0 |
+|     u_vga_timing         |     vga_controller |         67 |         67 |       0 |    0 |   41 |      0 |      0 |          0 |
 +--------------------------+--------------------+------------+------------+---------+------+------+--------+--------+------------+
 * Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining
 
