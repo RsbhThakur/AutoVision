@@ -30,9 +30,12 @@ import cv2
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "sw", "tools"))
 try:
     from telemetry_codec import TelemetryPacket, StreamDecoder, SIGN_NAMES
+    from generate_road_dataset import draw_scenic_driving_frame
 except ImportError:
     # Fallback definition if run standalone
     SIGN_NAMES = {0: "CLEAR", 1: "STOP", 2: "YIELD", 3: "SPEED 50", 4: "PEDESTRIAN"}
+    def draw_scenic_driving_frame(f_idx):
+        return np.zeros((120, 160, 3), dtype=np.uint8)
 
 FRAME_WIDTH  = 160
 FRAME_HEIGHT = 120
@@ -88,41 +91,13 @@ class MockFPGABridge:
             return pkt.encode()
 
 class SyntheticFrameGenerator:
-    """Generates continuous driving scene frames with animated road perspective and signs."""
+    """Generates continuous realistic scenic driving frames with mountain landscape and signs."""
     def __init__(self):
         self.frame_idx = 0
 
     def next_frame(self, sign_scenario=0):
-        img = np.zeros((FRAME_HEIGHT, FRAME_WIDTH), dtype=np.uint8)
-        # Horizon & Road
-        horizon = 45
-        img[:horizon, :] = 40 # Sky/ambient
-        img[horizon:, :] = 80 # Road surface
-
-        # Animated road dashed centerline
-        cx = FRAME_WIDTH // 2
-        offset = (self.frame_idx * 4) % 24
-        for y in range(horizon, FRAME_HEIGHT, 8):
-            if ((y + offset) // 8) % 2 == 0:
-                img[y:y+4, cx-1:cx+2] = 220
-
-        # Draw traffic signs based on scenario
-        if sign_scenario == 1:
-            # STOP Sign in center: high-contrast octagon
-            cv2.rectangle(img, (55, 30), (105, 80), 255, 2)
-            cv2.rectangle(img, (60, 35), (100, 75), 180, -1)
-            cv2.putText(img, "STOP", (64, 60), cv2.FONT_HERSHEY_SIMPLEX, 0.35, 255, 1)
-        elif sign_scenario == 2:
-            # YIELD Sign: triangle
-            pts = np.array([[80, 75], [55, 35], [105, 35]], np.int32)
-            cv2.polylines(img, [pts], True, 255, 2)
-            cv2.fillPoly(img, [pts], 200)
-        elif sign_scenario == 3:
-            # SPEED 50 Sign: circle
-            cv2.circle(img, (80, 55), 24, 255, 2)
-            cv2.putText(img, "50", (71, 62), cv2.FONT_HERSHEY_SIMPLEX, 0.45, 255, 1)
-
-        self.frame_idx += 1
+        img = draw_scenic_driving_frame(self.frame_idx)
+        self.frame_idx = (self.frame_idx + 1) % 180
         return img
 
 def create_dashboard_canvas(raw_frame, telem, fps=60.0):
@@ -139,12 +114,17 @@ def create_dashboard_canvas(raw_frame, telem, fps=60.0):
 
     # 2. Camera Feeds (Left: Raw HUD, Right: Sobel Filter)
     # Resize 160x120 -> 420x315
-    raw_bgr = cv2.cvtColor(raw_frame, cv2.COLOR_GRAY2BGR)
-    raw_scaled = cv2.resize(raw_bgr, (420, 315), interpolation=cv2.INTER_NEAREST)
+    if len(raw_frame.shape) == 3:
+        raw_bgr = raw_frame
+        raw_gray = cv2.cvtColor(raw_frame, cv2.COLOR_BGR2GRAY)
+    else:
+        raw_bgr = cv2.cvtColor(raw_frame, cv2.COLOR_GRAY2BGR)
+        raw_gray = raw_frame
+    raw_scaled = cv2.resize(raw_bgr, (420, 315), interpolation=cv2.INTER_LINEAR)
 
     # Simulated/Actual Sobel Filter representation
-    sobel_x = cv2.Sobel(raw_frame, cv2.CV_16S, 1, 0, ksize=3)
-    sobel_y = cv2.Sobel(raw_frame, cv2.CV_16S, 0, 1, ksize=3)
+    sobel_x = cv2.Sobel(raw_gray, cv2.CV_16S, 1, 0, ksize=3)
+    sobel_y = cv2.Sobel(raw_gray, cv2.CV_16S, 0, 1, ksize=3)
     sobel_mag = np.uint8(np.clip(np.abs(sobel_x) + np.abs(sobel_y), 0, 255))
     sobel_edge = np.where(sobel_mag >= 60, 255, 0).astype(np.uint8)
     sobel_bgr = cv2.cvtColor(sobel_edge, cv2.COLOR_GRAY2BGR)
@@ -271,17 +251,24 @@ def main():
     while True:
         frame_start = time.time()
         scenario = get_scenario_for_frame(frame_count)
-        if cap is not None and cap.isOpened():
+        if manual_scenario is not None:
+            scenario = manual_scenario
+            if scenario == 1:
+                manual_f = 72 # STOP sign, lead car & crosswalk
+            elif scenario == 2:
+                manual_f = 112 # YIELD sign
+            elif scenario == 3:
+                manual_f = 158 # SPEED 50 sign
+            else:
+                manual_f = 20 # Clear open highway
+            raw_frame = draw_scenic_driving_frame(manual_f)
+        elif cap is not None and cap.isOpened():
             ret, frame = cap.read()
             if not ret or frame is None:
                 cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
                 ret, frame = cap.read()
             if ret and frame is not None:
-                if len(frame.shape) == 3:
-                    raw_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-                else:
-                    raw_frame = frame
-                raw_frame = cv2.resize(raw_frame, (FRAME_WIDTH, FRAME_HEIGHT))
+                raw_frame = cv2.resize(frame, (FRAME_WIDTH, FRAME_HEIGHT))
             else:
                 raw_frame = frame_gen.next_frame(scenario)
         else:
