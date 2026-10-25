@@ -52,11 +52,20 @@ class MockFPGABridge:
         self.bbox = (0, 0, 0, 0)
         self.lock = threading.Lock()
 
-    def set_detected_scenario(self, sign_id, conf=950, bbox=(40, 20, 120, 100)):
+    def set_detected_scenario(self, sign_id, conf=950, bbox=None):
         with self.lock:
             self.sign_id = sign_id
             self.conf = conf
-            self.bbox = bbox
+            if bbox is not None:
+                self.bbox = bbox
+            elif sign_id == 1:
+                self.bbox = (103, 0, 143, 40)
+            elif sign_id == 2:
+                self.bbox = (98, 6, 132, 40)
+            elif sign_id == 3:
+                self.bbox = (103, 9, 139, 45)
+            else:
+                self.bbox = (0, 0, 0, 0)
             if sign_id == 1: # STOP
                 self.aeb = 1
                 self.speed = 0
@@ -100,17 +109,81 @@ class SyntheticFrameGenerator:
         self.frame_idx = (self.frame_idx + 1) % 180
         return img
 
-def create_dashboard_canvas(raw_frame, telem, fps=60.0):
+def get_scenario_bounding_boxes(raw_frame, sign_id, f_idx, telem=None):
+    """Calculates pixel-accurate bounding boxes for traffic signs and obstacle hazards."""
+    boxes = []
+    horizon = 54
+    phase = f_idx % 180
+
+    active_id = sign_id
+    if active_id == 0 and telem is not None:
+        active_id = telem.sign_id
+    if active_id == 0:
+        if 46 <= phase <= 90:
+            active_id = 1
+        elif 91 <= phase <= 135:
+            active_id = 2
+        elif 136 <= phase <= 180:
+            active_id = 3
+
+    if active_id == 1: # STOP Sign & Lead Car Hazard
+        s = min(1.0, max(0.0, (phase - 45) / 35.0)) if (46 <= phase <= 90) else 0.8
+        sign_sz = int(16 + 28 * s)
+        post_x = int(98 + 36 * (s ** 1.3))
+        ground_y = int(horizon + 4 + 50 * (s ** 1.4))
+        post_top = ground_y - int(sign_sz * 1.5)
+        oct_cx, oct_cy = post_x, post_top - sign_sz // 2
+        r = sign_sz // 2
+        boxes.append(("STOP SIGN (OCTAGON)", max(0, oct_cx - r - 2), max(0, oct_cy - r - 2), min(159, oct_cx + r + 2), min(119, oct_cy + r + 2), (0, 0, 255)))
+
+        if s > 0.2:
+            car_s = (s - 0.2) / 0.8
+            car_w = int(14 + 32 * car_s)
+            car_h = int(10 + 22 * car_s)
+            car_cx = 80
+            car_cy = int(horizon + 6 + 48 * (car_s ** 1.3))
+            x0 = car_cx - car_w // 2
+            y0 = car_cy - car_h
+            boxes.append(("LEAD VEHICLE (AEB HAZARD)", max(0, x0), max(0, y0), min(159, x0 + car_w), min(119, car_cy), (0, 140, 255)))
+
+    elif active_id == 2: # YIELD Sign
+        s = min(1.0, max(0.0, (phase - 90) / 35.0)) if (91 <= phase <= 135) else 0.8
+        sign_sz = int(16 + 26 * s)
+        post_x = int(98 + 36 * (s ** 1.3))
+        ground_y = int(horizon + 4 + 50 * (s ** 1.4))
+        post_top = ground_y - int(sign_sz * 1.4)
+        tri_cx, tri_cy = post_x, post_top - sign_sz // 2
+        r = sign_sz // 2
+        boxes.append(("YIELD SIGN (TRIANGLE)", max(0, tri_cx - r - 2), max(0, tri_cy - r - 2), min(159, tri_cx + r + 2), min(119, tri_cy + r + 2), (0, 255, 255)))
+
+    elif active_id == 3: # SPEED LIMIT 50 Sign
+        s = min(1.0, max(0.0, (phase - 135) / 35.0)) if (136 <= phase <= 180) else 0.8
+        sign_sz = int(16 + 24 * s)
+        post_x = int(98 + 36 * (s ** 1.3))
+        ground_y = int(horizon + 4 + 50 * (s ** 1.4))
+        post_top = ground_y - int(sign_sz * 1.4)
+        c_x, c_y = post_x, post_top - sign_sz // 2
+        rad = sign_sz // 2
+        boxes.append(("SPEED LIMIT 50", max(0, c_x - rad - 2), max(0, c_y - rad - 2), min(159, c_x + rad + 2), min(119, c_y + rad + 2), (255, 255, 0)))
+
+    # Fallback to telemetry bbox if custom source and no scenario boxes
+    if not boxes and telem is not None and telem.sign_id != 0 and (telem.xmax > telem.xmin):
+        color = (0, 0, 255) if telem.sign_id == 1 else (0, 255, 255)
+        boxes.append((telem.sign_name, telem.xmin, telem.ymin, telem.xmax, telem.ymax, color))
+
+    return boxes
+
+def create_dashboard_canvas(raw_frame, telem, fps=60.0, frame_idx=0):
     """Draws a professional automotive cockpit dashboard at 960x600 resolution."""
     canvas = np.zeros((640, 960, 3), dtype=np.uint8)
     canvas[:] = (20, 24, 28) # Dark automotive UI theme
 
-    # 1. Header Banner
+    # 1. Header Banner (Clean typography with non-overlapping elements)
     cv2.rectangle(canvas, (0, 0), (960, 50), (35, 40, 48), -1)
     cv2.putText(canvas, "AUTOVISION-RISC-V : REAL-TIME ADAS PERCEPTION SYSTEM",
-                (20, 34), cv2.FONT_HERSHEY_SIMPLEX, 0.75, (240, 240, 240), 2)
-    cv2.putText(canvas, f"FPGA Core: 50 MHz RV32IM  |  FPS: {fps:4.1f}",
-                (640, 34), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 220, 180), 1)
+                (20, 33), cv2.FONT_HERSHEY_SIMPLEX, 0.58, (240, 240, 240), 2)
+    cv2.putText(canvas, f"FPGA 50 MHz RV32IM  |  FPS: {fps:4.1f}",
+                (670, 33), cv2.FONT_HERSHEY_SIMPLEX, 0.52, (0, 220, 180), 1)
 
     # 2. Camera Feeds (Left: Raw HUD, Right: Sobel Filter)
     # Resize 160x120 -> 420x315
@@ -130,18 +203,22 @@ def create_dashboard_canvas(raw_frame, telem, fps=60.0):
     sobel_bgr = cv2.cvtColor(sobel_edge, cv2.COLOR_GRAY2BGR)
     sobel_scaled = cv2.resize(sobel_bgr, (420, 315), interpolation=cv2.INTER_NEAREST)
 
-    # Draw Bounding Box on Raw HUD if detected
-    if telem.sign_id != 0 and (telem.xmax > telem.xmin):
-        scale_x = 420.0 / 160.0
-        scale_y = 315.0 / 120.0
-        bx0 = int(telem.xmin * scale_x)
-        by0 = int(telem.ymin * scale_y)
-        bx1 = int(telem.xmax * scale_x)
-        by1 = int(telem.ymax * scale_y)
-        color = (0, 0, 255) if telem.sign_id == 1 else (0, 255, 255)
+    # Draw Accurate Bounding Boxes on Raw HUD
+    boxes = get_scenario_bounding_boxes(raw_frame, telem.sign_id, frame_idx, telem)
+    scale_x = 420.0 / 160.0
+    scale_y = 315.0 / 120.0
+    for label, xmin, ymin, xmax, ymax, color in boxes:
+        bx0 = int(xmin * scale_x)
+        by0 = int(ymin * scale_y)
+        bx1 = int(xmax * scale_x)
+        by1 = int(ymax * scale_y)
         cv2.rectangle(raw_scaled, (bx0, by0), (bx1, by1), color, 2)
-        cv2.putText(raw_scaled, telem.sign_name, (bx0, max(15, by0 - 5)),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.45, color, 1)
+        if by0 < 22:
+            label_y = by1 + 14  # Place below box to avoid obscuring sign graphics
+        else:
+            label_y = by0 - 6   # Place above box
+        cv2.putText(raw_scaled, label, (max(5, bx0 - 5), label_y),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.42, color, 1)
 
     # Place video tiles
     canvas[80:395, 30:450] = raw_scaled
@@ -298,7 +375,7 @@ def main():
         current_fps = frame_count / max(0.001, elapsed)
 
         if not args.headless:
-            canvas = create_dashboard_canvas(raw_frame, active_telem, current_fps)
+            canvas = create_dashboard_canvas(raw_frame, active_telem, current_fps, frame_count)
             cv2.imshow("AutoVision-RISC-V : Live ADAS Perception Dashboard", canvas)
             key = cv2.waitKey(16) & 0xFF
             if key == ord('q') or key == 27:

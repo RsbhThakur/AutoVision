@@ -143,19 +143,19 @@ eval_hw_sign:
     addi t5, zero, 1
     bne  t1, t5, try_sign_2
     li   t2, 950
-    li   t3, 0x28147864
+    li   t3, 0x0067288F         # STOP sign: xmin=103, ymin=0, xmax=143, ymax=40
     addi t4, zero, 1
     j    evaluate_sign_dispatch
 try_sign_2:
     addi t5, zero, 2
     bne  t1, t5, try_sign_3
     li   t2, 880
-    li   t3, 0x3723694B
+    li   t3, 0x06622884         # YIELD sign: xmin=98, ymin=6, xmax=132, ymax=40
     addi t4, zero, 0
     j    evaluate_sign_dispatch
 try_sign_3:
     li   t2, 920
-    li   t3, 0x381F684F
+    li   t3, 0x09672D8B         # SPEED 50 sign: xmin=103, ymin=9, xmax=139, ymax=45
     addi t4, zero, 0
 
 evaluate_sign_dispatch:
