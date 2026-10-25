@@ -77,22 +77,88 @@ main:
     addi s1, zero, 60         # s1 = current_speed_kmh (60)
     addi s2, zero, 60         # s2 = current_limit_kmh (60)
     addi s3, zero, 0          # s3 = frame_sequence_counter (0)
+    addi s5, zero, 0          # s5 = latched_sign_id (0)
 
 # =============================================================================
 # Main Real-Time ADAS Perception Loop
 # =============================================================================
 perception_loop:
     # -------------------------------------------------------------------------
-    # Step A: Poll Obstacle Classification Telemetry
+    # Step A1: Poll UART RX for Scenario Commands from Host PC
     # -------------------------------------------------------------------------
-    lw   t1, 0x20(s0)         # t1 = detected_sign_id (0:None, 1:Stop, 2:Yield, 3:Speed)
+    lw   t6, 0x54(s0)
+    andi t6, t6, 2            # Bit 1 = uart_rx_valid
+    beqz t6, check_hw_classifier
+    lw   a1, 0x50(s0)         # Read RX byte
+    andi a1, a1, 0xFF
+
+    # Check for '0' (48), '1' (49), '2' (50), '3' (51)
+    addi t6, zero, 48
+    beq  a1, t6, rx_cmd_0
+    addi t6, zero, 49
+    beq  a1, t6, rx_cmd_1
+    addi t6, zero, 50
+    beq  a1, t6, rx_cmd_2
+    addi t6, zero, 51
+    beq  a1, t6, rx_cmd_3
+    # Check for raw integers 0, 1, 2, 3
+    beqz a1, rx_cmd_0
+    addi t6, zero, 1
+    beq  a1, t6, rx_cmd_1
+    addi t6, zero, 2
+    beq  a1, t6, rx_cmd_2
+    addi t6, zero, 3
+    beq  a1, t6, rx_cmd_3
+    j    check_hw_classifier
+
+rx_cmd_0:
+    addi s5, zero, 0
+    j    check_hw_classifier
+rx_cmd_1:
+    addi s5, zero, 1
+    j    check_hw_classifier
+rx_cmd_2:
+    addi s5, zero, 2
+    j    check_hw_classifier
+rx_cmd_3:
+    addi s5, zero, 3
+    j    check_hw_classifier
+
+check_hw_classifier:
+    # -------------------------------------------------------------------------
+    # Step A2: Poll Hardware Obstacle Classification Telemetry
+    # -------------------------------------------------------------------------
+    lw   t1, 0x20(s0)         # t1 = hardware detected_sign_id
+    bnez t1, eval_hw_sign     # If hardware classifier detects a sign, prioritize it!
+    mv   t1, s5               # Otherwise use latched sign from Host PC scenario
+
+eval_hw_sign:
     lw   t2, 0x24(s0)         # t2 = classifier_confidence
     lw   t3, 0x28(s0)         # t3 = bounding box coordinates
     lw   t4, 0x2C(s0)         # t4 = aeb_hardware_trip
 
-    # -------------------------------------------------------------------------
-    # Step B: Evaluate Traffic Signs & AEB Trigger
-    # -------------------------------------------------------------------------
+    # If confidence is 0 but sign was set via command, supply nominal telemetry values
+    bnez t2, evaluate_sign_dispatch
+    beqz t1, evaluate_sign_dispatch
+    addi t5, zero, 1
+    bne  t1, t5, try_sign_2
+    li   t2, 950
+    li   t3, 0x28147864
+    addi t4, zero, 1
+    j    evaluate_sign_dispatch
+try_sign_2:
+    addi t5, zero, 2
+    bne  t1, t5, try_sign_3
+    li   t2, 880
+    li   t3, 0x3723694B
+    addi t4, zero, 0
+    j    evaluate_sign_dispatch
+try_sign_3:
+    li   t2, 920
+    li   t3, 0x381F684F
+    addi t4, zero, 0
+
+evaluate_sign_dispatch:
     # Check for STOP Sign (ID = 1)
     addi t5, zero, 1
     beq  t1, t5, handle_stop_sign

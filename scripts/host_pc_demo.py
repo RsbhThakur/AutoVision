@@ -243,22 +243,25 @@ def main():
         print(f"[VIDEO] Streaming from file: {args.video}")
 
     latest_telem = TelemetryPacket(speed=60, limit=60)
+    manual_scenario = None
 
-    # Demonstration scenario timeline (Frame index -> Sign ID)
-    # 0..30: CLEAR (60 km/h)
-    # 31..60: SPEED 50 (50 km/h)
-    # 61..90: STOP SIGN (Emergency Braking -> 0 km/h)
-    # 91..120: YIELD SIGN (30 km/h)
+    # Demonstration scenario timeline matching traffic_demo_drive.avi (180 frames)
+    # 0..45:   CLEAR (60 km/h)
+    # 46..90:  STOP SIGN (Emergency Braking -> 0 km/h)
+    # 91..135: YIELD SIGN (30 km/h)
+    # 136..180: SPEED 50 (50 km/h)
     def get_scenario_for_frame(f_idx):
-        phase = (f_idx % 120)
-        if phase < 30:
+        if manual_scenario is not None:
+            return manual_scenario
+        phase = (f_idx % 180)
+        if phase < 45:
             return 0 # Clear
-        elif phase < 60:
-            return 3 # Speed 50
         elif phase < 90:
             return 1 # STOP
-        else:
+        elif phase < 135:
             return 2 # Yield
+        else:
+            return 3 # Speed 50
 
     fps = 60.0
     start_time = time.time()
@@ -285,6 +288,11 @@ def main():
             raw_frame = frame_gen.next_frame(scenario)
 
         if ser is not None:
+            # Transmit active scenario command byte to physical FPGA UART RX
+            try:
+                ser.write(str(scenario).encode('ascii'))
+            except Exception:
+                pass
             data = ser.read(512)
             if data:
                 packets = decoder.feed(data)
@@ -308,6 +316,21 @@ def main():
             key = cv2.waitKey(16) & 0xFF
             if key == ord('q') or key == 27:
                 break
+            elif key == ord('1') or key == ord('s'):
+                manual_scenario = 1
+                print("  [MANUAL OVERRIDE] Injected STOP Sign (AEB Trigger)")
+            elif key == ord('2') or key == ord('y'):
+                manual_scenario = 2
+                print("  [MANUAL OVERRIDE] Injected YIELD Sign (30 km/h)")
+            elif key == ord('3') or key == ord('5'):
+                manual_scenario = 3
+                print("  [MANUAL OVERRIDE] Injected SPEED 50 Sign (50 km/h)")
+            elif key == ord('0') or key == ord('c'):
+                manual_scenario = 0
+                print("  [MANUAL OVERRIDE] Injected CLEAR Road (Cruising 60 km/h)")
+            elif key == ord('a'):
+                manual_scenario = None
+                print("  [AUTO MODE] Resumed automated video timeline cycling")
         else:
             if frame_count % 30 == 0:
                 print(f"  [FRAME {frame_count:04d}] Scene: {active_telem.sign_name:<20} | Speed: {active_telem.speed:2d} km/h | AEB: {bool(active_telem.aeb_active)}")
