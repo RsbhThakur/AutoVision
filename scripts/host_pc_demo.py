@@ -285,13 +285,27 @@ def main():
     frame_gen = SyntheticFrameGenerator()
 
     ser = None
-    if args.port and not args.mock:
+    target_port = args.port
+    if not target_port and not args.mock:
+        try:
+            import serial.tools.list_ports
+            for p in serial.tools.list_ports.comports():
+                hwid = (p.hwid or "").upper()
+                desc = (p.description or "").upper()
+                if "0403:6010" in hwid or "NEXYS" in desc or "USB SERIAL PORT" in desc or "FTDI" in desc:
+                    target_port = p.device
+                    print(f"[AUTO-DETECT] Discovered Nexys A7 FPGA hardware on {target_port} ({p.description})")
+                    break
+        except Exception:
+            pass
+
+    if target_port and not args.mock:
         try:
             import serial
-            ser = serial.Serial(args.port, args.baud, timeout=0.005)
-            print(f"[HARDWARE LINK] Connected to physical FPGA board on {args.port} @ {args.baud} baud!")
+            ser = serial.Serial(target_port, args.baud, timeout=0.005)
+            print(f"[HARDWARE LINK] Connected to physical FPGA board on {target_port} @ {args.baud} baud!")
         except Exception as e:
-            print(f"[WARNING] Could not open {args.port}: {e}. Falling back to mock simulation.")
+            print(f"[WARNING] Could not open {target_port}: {e}. Falling back to mock simulation.")
             ser = None
 
     cap = None
