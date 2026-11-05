@@ -5,7 +5,7 @@ AutoVision-RISC-V: Final Report - Section 2 Generator (Individual Contributions)
 Academic Standard: IIT Guwahati CS322 / EE330 Advanced Computer Architecture
 Target Hardware: AMD Xilinx Artix-7 XC7A100T-1CSG324C (Digilent Nexys A7-100T)
 Group Number: Group 21
-Team Members & Modules (Consolidated with Report 1 & Block Diagram Report):
+Team Members & Modules:
   1. Rishabh Thakur (Roll No: 250101084) - Lead Hardware & System Architect
      Module: Multi-Cycle Non-Restoring Integer Divider Coprocessor (divider.v)
   2. Prakhar Mourya (Roll No: 250101076) - Processor Core & Arithmetic Hardware Engineer
@@ -489,6 +489,8 @@ def build_member_3(doc, helpers, with_sec2_header=False):
 
     # =========================================================================
     # MEMBER 3: Rohit Yadav (Roll No: 250101086)
+    # Role: SoC Interconnect, Peripherals & Physical Implementation Engineer
+    # Selected Hardware Module: Edge-AI Geometric Obstacle Classifier & AEB Circuit
     # =========================================================================
     make_callout_box(
         doc,
@@ -709,6 +711,8 @@ def build_member_4(doc, helpers, with_sec2_header=False):
 
     # =========================================================================
     # MEMBER 4: Sarthak Khot (Roll No: 250101091)
+    # Role: Vision Accelerator & Video Subsystem Architect
+    # Selected Hardware Module: Hardware Conv2D Spatial Filtering Accelerator Engine
     # =========================================================================
     make_callout_box(
         doc,
