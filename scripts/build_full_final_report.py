@@ -75,7 +75,7 @@ def make_callout_box(doc, title, text, bg_color="F8FAFC", border_color="003366")
     tbl = doc.add_table(rows=1, cols=1)
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
     tbl.autofit = False
-    tbl.columns[0].width = Inches(6.8)
+    tbl.columns[0].width = Inches(7.0)
     cell = tbl.cell(0, 0)
     set_cell_bg(cell, bg_color)
     set_cell_margins(cell, top=55, bottom=55, left=85, right=85)
@@ -98,13 +98,13 @@ def make_callout_box(doc, title, text, bg_color="F8FAFC", border_color="003366")
     p.paragraph_format.line_spacing = 1.15
     run_t = p.add_run(title + "\n")
     run_t.font.name = "Calibri"
-    run_t.font.size = Pt(10.5)
+    run_t.font.size = Pt(13.0)
     run_t.font.bold = True
     run_t.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
     
     run_b = p.add_run(text)
     run_b.font.name = "Calibri"
-    run_b.font.size = Pt(9.5)
+    run_b.font.size = Pt(11.0)
     run_b.font.color.rgb = RGBColor(0x34, 0x40, 0x54)
 
 def add_code_block(doc, code_text):
@@ -112,16 +112,16 @@ def add_code_block(doc, code_text):
     tbl = doc.add_table(rows=1, cols=1)
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
     tbl.autofit = False
-    tbl.columns[0].width = Inches(6.8)
+    tbl.columns[0].width = Inches(7.0)
     cell = tbl.cell(0, 0)
     set_cell_bg(cell, "F8FAFC")
-    set_cell_margins(cell, top=25, bottom=25, left=60, right=60)
+    set_cell_margins(cell, top=35, bottom=35, left=70, right=70)
     
     tcPr = cell._tc.get_or_add_tcPr()
     borders = parse_xml(
         f'<w:tcBorders {nsdecls("w")}>\n'
         f'  <w:top w:val="single" w:sz="4" w:space="0" w:color="E2E8F0"/>\n'
-        f'  <w:left w:val="single" w:sz="12" w:space="0" w:color="003366"/>\n'
+        f'  <w:left w:val="single" w:sz="16" w:space="0" w:color="003366"/>\n'
         f'  <w:bottom w:val="single" w:sz="4" w:space="0" w:color="E2E8F0"/>\n'
         f'  <w:right w:val="single" w:sz="4" w:space="0" w:color="E2E8F0"/>\n'
         f'</w:tcBorders>'
@@ -134,7 +134,7 @@ def add_code_block(doc, code_text):
     p.paragraph_format.line_spacing = 1.0
     run = p.add_run(code_text.strip())
     run.font.name = "Consolas"
-    run.font.size = Pt(7.5)
+    run.font.size = Pt(11.0)
     run.font.color.rgb = RGBColor(0x1E, 0x29, 0x3B)
 
 def add_heading_1(doc, text):
@@ -144,7 +144,7 @@ def add_heading_1(doc, text):
     p.paragraph_format.keep_with_next = True
     r = p.add_run(text)
     r.font.name = "Calibri"
-    r.font.size = Pt(15)
+    r.font.size = Pt(23.0)
     r.font.bold = True
     r.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
     return p
@@ -156,7 +156,7 @@ def add_heading_2(doc, text):
     p.paragraph_format.keep_with_next = True
     r = p.add_run(text)
     r.font.name = "Calibri"
-    r.font.size = Pt(13)
+    r.font.size = Pt(17.0)
     r.font.bold = True
     r.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
     return p
@@ -168,7 +168,7 @@ def add_heading_3(doc, text):
     p.paragraph_format.keep_with_next = True
     r = p.add_run(text)
     r.font.name = "Calibri"
-    r.font.size = Pt(11)
+    r.font.size = Pt(13.5)
     r.font.bold = True
     r.font.color.rgb = RGBColor(0x10, 0x18, 0x28)
     return p
@@ -181,12 +181,12 @@ def add_body_p(doc, text, bold_prefix="", space_after=5):
     if bold_prefix:
         r_pre = p.add_run(bold_prefix)
         r_pre.font.name = "Calibri"
-        r_pre.font.size = Pt(10)
+        r_pre.font.size = Pt(11.5)
         r_pre.font.bold = True
         r_pre.font.color.rgb = RGBColor(0x10, 0x18, 0x28)
     r_body = p.add_run(text)
     r_body.font.name = "Calibri"
-    r_body.font.size = Pt(10)
+    r_body.font.size = Pt(11.5)
     r_body.font.color.rgb = RGBColor(0x34, 0x40, 0x54)
     return p
 
@@ -203,10 +203,10 @@ def add_image_box(doc, image_path, caption_text, width_inches=6.0):
         p_cap = doc.add_paragraph()
         p_cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
         p_cap.paragraph_format.space_before = Pt(0)
-        p_cap.paragraph_format.space_after = Pt(3)
+        p_cap.paragraph_format.space_after = Pt(4)
         run_cap = p_cap.add_run(caption_text)
         run_cap.font.name = "Calibri"
-        run_cap.font.size = Pt(8.5)
+        run_cap.font.size = Pt(11.0)
         run_cap.font.italic = True
         run_cap.font.color.rgb = RGBColor(0x47, 0x54, 0x67)
     else:
@@ -229,7 +229,7 @@ def generate_report():
     # Base Normal Style Configuration
     style_normal = doc.styles['Normal']
     style_normal.font.name = 'Calibri'
-    style_normal.font.size = Pt(10)
+    style_normal.font.size = Pt(11.5)
     style_normal.font.color.rgb = RGBColor(0x34, 0x40, 0x54)
     style_normal.paragraph_format.line_spacing = 1.15
 
@@ -250,8 +250,7 @@ def generate_report():
     print("[INFO] Assembling Section 1: Overall Project Status...")
     build_section_1(doc, helpers_sec1)
 
-    print("[INFO] Adding Page Break between Section 1 and Section 2...")
-    doc.add_page_break()
+    # Page break handled via page_break_before on Section 2 header
 
     print("[INFO] Assembling Section 2: Individual Contributions (All 5 Members)...")
     build_section_2(doc, helpers_sec2)

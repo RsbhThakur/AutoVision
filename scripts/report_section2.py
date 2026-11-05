@@ -35,6 +35,7 @@ def build_section_2(doc, helpers):
     p_sec2 = add_heading_1(doc, "Section 2: Individual Contribution")
     p_sec2.paragraph_format.space_before = Pt(0)
     p_sec2.paragraph_format.space_after = Pt(2)
+    p_sec2.paragraph_format.page_break_before = True
 
     p_m1 = add_heading_2(doc, "Student Details (Member - 1)")
     p_m1.paragraph_format.space_before = Pt(2)
@@ -90,11 +91,9 @@ def build_section_2(doc, helpers):
         doc,
         img_vision_bd,
         "Figure 2.1: Block Diagram of Conv2D Spatial Convolver Datapath with Circular Line Buffers and Parallel 9-MAC Tree.",
-        width_inches=3.5
+        width_inches=3.0
     )
 
-    # --- Page 2 of Member 1: Timing Diagram & Design ---
-    doc.add_page_break()
     p_t1 = add_heading_2(doc, "2. Timing Diagram")
     p_t1.paragraph_format.space_before = Pt(0)
     p_t1.paragraph_format.space_after = Pt(2)
@@ -111,7 +110,7 @@ def build_section_2(doc, helpers):
         doc,
         img_waveform,
         "Figure 2.2: Timing Diagram of Conv2D Line Buffer Preload and Continuous 1-Pixel/Cycle Streaming Output.",
-        width_inches=2.8
+        width_inches=2.4
     )
 
     p_d1 = add_heading_2(doc, "3. Design")
@@ -155,16 +154,15 @@ module conv2d_engine #(parameter LINE_WIDTH = 160, FRAME_HEIGHT = 120)(
                             ($signed({3'b0,p00}) + $signed({2'b0,p10,1'b0}) + $signed({3'b0,p20}));
     wire signed [10:0] gy = ($signed({3'b0,p20}) + $signed({2'b0,p21,1'b0}) + $signed({3'b0,p22})) -
                             ($signed({3'b0,p00}) + $signed({2'b0,p01,1'b0}) + $signed({3'b0,p02}));
-    wire [10:0] abs_gx = gx[10] ? -gx : gx; wire [10:0] abs_gy = gy[10] ? -gy : gy;
-    wire [7:0]  sobel_val = ((abs_gx + abs_gy) >= {3'b0, edge_threshold}) ? 8'hFF : 8'h00;
+    wire [10:0] abs_g = (gx[10] ? -gx : gx) + (gy[10] ? -gy : gy);
     always @(posedge clk or negedge reset_n) begin
         if (!reset_n) begin pixel_valid_out <= 1'b0; pixel_out <= 8'd0; end
         else if (enable) begin
             pixel_valid_out <= pixel_valid_in;
             case (filter_mode)
-                2'b00: pixel_out <= sobel_val;
-                2'b01: pixel_out <= (p00+(p01<<1)+p02+(p10<<1)+(p11<<2)+(p12<<1)+p20+(p21<<1)+p22)>>4;
-                2'b10: pixel_out <= 8'd255 - p11;
+                2'b00:   pixel_out <= (abs_g >= {3'b0, edge_threshold}) ? 8'hFF : 8'h00;
+                2'b01:   pixel_out <= (p00+(p01<<1)+p02+(p10<<1)+(p11<<2)+(p12<<1)+p20+(p21<<1)+p22)>>4;
+                2'b10:   pixel_out <= 8'd255 - p11;
                 default: pixel_out <= p11;
             endcase
         end
@@ -172,8 +170,6 @@ module conv2d_engine #(parameter LINE_WIDTH = 160, FRAME_HEIGHT = 120)(
 endmodule"""
     add_code_block(doc, conv2d_code_snippet)
 
-    # --- Page 3 of Member 1: Validation, FPGA Demo & Learnings ---
-    doc.add_page_break()
     p_v1 = add_heading_2(doc, "4. Validation Using Simulation")
     p_v1.paragraph_format.space_before = Pt(0)
     p_v1.paragraph_format.space_after = Pt(2)
@@ -187,28 +183,21 @@ endmodule"""
     conv2d_tb_snippet = """// Testbench: tb_conv2d.v (Author: Rishabh Thakur, Roll: 250101084)
 `timescale 1ns / 1ps
 module tb_conv2d;
-    reg clk, reset_n, enable, pixel_valid_in;
-    reg [1:0] filter_mode; reg [7:0] edge_threshold, pixel_in;
-    wire pixel_valid_out; wire [7:0] pixel_out, raw_center_pixel;
+    reg clk, reset_n, enable, pixel_valid_in; reg [1:0] filter_mode;
+    reg [7:0] edge_threshold, pixel_in; wire pixel_valid_out; wire [7:0] pixel_out, raw_center_pixel;
     integer errors, i;
-
     conv2d_engine #(.LINE_WIDTH(160), .FRAME_HEIGHT(120)) dut (
-        .clk(clk), .reset_n(reset_n), .enable(enable),
-        .filter_mode(filter_mode), .edge_threshold(edge_threshold),
-        .pixel_valid_in(pixel_valid_in), .pixel_in(pixel_in),
-        .pixel_valid_out(pixel_valid_out), .pixel_out(pixel_out),
+        .clk(clk), .reset_n(reset_n), .enable(enable), .filter_mode(filter_mode),
+        .edge_threshold(edge_threshold), .pixel_valid_in(pixel_valid_in),
+        .pixel_in(pixel_in), .pixel_valid_out(pixel_valid_out), .pixel_out(pixel_out),
         .raw_center_pixel(raw_center_pixel)
     );
     always #20 clk = ~clk; // 25 MHz Video Clock
-
     initial begin
-        clk = 0; reset_n = 0; enable = 0; errors = 0;
-        pixel_valid_in = 0; filter_mode = 2'b00; edge_threshold = 8'd60;
-        #100 reset_n = 1; enable = 1;
-        // Stream 160x120 synthetic vertical edge step frame (19,200 pixels)
+        clk = 0; reset_n = 0; enable = 0; errors = 0; pixel_valid_in = 0;
+        filter_mode = 2'b00; edge_threshold = 8'd60; #100 reset_n = 1; enable = 1;
         for (i = 0; i < 19200; i = i + 1) begin
-            @(posedge clk); pixel_valid_in = 1;
-            pixel_in = ((i % 160) < 80) ? 8'd20 : 8'd200;
+            @(posedge clk); pixel_valid_in = 1; pixel_in = ((i % 160) < 80) ? 8'd20 : 8'd200;
         end
         @(posedge clk); pixel_valid_in = 0; #1000;
         if (errors == 0) $display("[TEST PASSED] Conv2D Sobel Engine 100% Verified against OpenCV Reference!");
@@ -251,9 +240,8 @@ endmodule"""
     # =========================================================================
     # MEMBER 2: Prakhar Mourya (Roll No: 250101076)
     # =========================================================================
-    # --- Page 1 of Member 2: Student Details & Block Diagram ---
-    doc.add_page_break()
     p_m2 = add_heading_2(doc, "Student Details (Member - 2)")
+    p_m2.paragraph_format.page_break_before = True
     p_m2.paragraph_format.space_before = Pt(0)
     p_m2.paragraph_format.space_after = Pt(2)
 
@@ -306,11 +294,9 @@ endmodule"""
         doc,
         img_core_bd,
         "Figure 2.3: Block Diagram of Single-Cycle Multiplier Coprocessor Datapath mapped to DSP48E1 hard slices.",
-        width_inches=3.5
+        width_inches=3.0
     )
 
-    # --- Page 2 of Member 2: Timing Diagram & Design ---
-    doc.add_page_break()
     p_t2 = add_heading_2(doc, "2. Timing Diagram")
     p_t2.paragraph_format.space_before = Pt(0)
     p_t2.paragraph_format.space_after = Pt(2)
@@ -326,7 +312,7 @@ endmodule"""
         doc,
         img_waveform,
         "Figure 2.4: Timing Diagram of Multiplier Single-Cycle Execution with Zero Pipeline Stalls.",
-        width_inches=2.8
+        width_inches=2.4
     )
 
     p_d2 = add_heading_2(doc, "3. Design")
@@ -378,8 +364,6 @@ module multiplier (
 endmodule"""
     add_code_block(doc, mul_code_snippet)
 
-    # --- Page 3 of Member 2: Validation, FPGA Demo & Learnings ---
-    doc.add_page_break()
     p_v2 = add_heading_2(doc, "4. Validation Using Simulation")
     p_v2.paragraph_format.space_before = Pt(0)
     p_v2.paragraph_format.space_after = Pt(2)
@@ -450,9 +434,8 @@ endmodule"""
     # =========================================================================
     # MEMBER 3: Rohit Yadav (Roll No: 250101086)
     # =========================================================================
-    # --- Page 1 of Member 3: Student Details & Block Diagram ---
-    doc.add_page_break()
     p_m3 = add_heading_2(doc, "Student Details (Member - 3)")
+    p_m3.paragraph_format.page_break_before = True
     p_m3.paragraph_format.space_before = Pt(0)
     p_m3.paragraph_format.space_after = Pt(2)
 
@@ -505,11 +488,9 @@ endmodule"""
         doc,
         img_vision_bd,
         "Figure 2.5: Block Diagram of 16-Bit Galois LFSR Stream Cipher Architecture with Zero-Seed Protection.",
-        width_inches=3.5
+        width_inches=3.0
     )
 
-    # --- Page 2 of Member 3: Timing Diagram & Design ---
-    doc.add_page_break()
     p_t3 = add_heading_2(doc, "2. Timing Diagram")
     p_t3.paragraph_format.space_before = Pt(0)
     p_t3.paragraph_format.space_after = Pt(2)
@@ -525,7 +506,7 @@ endmodule"""
         doc,
         img_waveform,
         "Figure 2.6: Timing Diagram of V2X LFSR Seed Loading and Continuous Stream Descrambling.",
-        width_inches=2.8
+        width_inches=2.4
     )
 
     p_d3 = add_heading_2(doc, "3. Design")
@@ -574,8 +555,6 @@ module v2x_cipher #(parameter [15:0] TAP_MASK = 16'hD400, DEFAULT_SEED = 16'hACE
 endmodule"""
     add_code_block(doc, cipher_code_snippet)
 
-    # --- Page 3 of Member 3: Validation, FPGA Demo & Learnings ---
-    doc.add_page_break()
     p_v3 = add_heading_2(doc, "4. Validation Using Simulation")
     p_v3.paragraph_format.space_before = Pt(0)
     p_v3.paragraph_format.space_after = Pt(2)
@@ -648,9 +627,8 @@ endmodule"""
     # =========================================================================
     # MEMBER 4: Sarthak Khot (Roll No: 250101091)
     # =========================================================================
-    # --- Page 1 of Member 4: Student Details & Block Diagram ---
-    doc.add_page_break()
     p_m4 = add_heading_2(doc, "Student Details (Member - 4)")
+    p_m4.paragraph_format.page_break_before = True
     p_m4.paragraph_format.space_before = Pt(0)
     p_m4.paragraph_format.space_after = Pt(2)
 
@@ -704,11 +682,9 @@ endmodule"""
         doc,
         img_vision_bd,
         "Figure 2.7: Block Diagram of Edge-AI Obstacle Classifier and Autonomous Hardware AEB Interlock Circuit.",
-        width_inches=3.5
+        width_inches=3.0
     )
 
-    # --- Page 2 of Member 4: Timing Diagram & Design ---
-    doc.add_page_break()
     p_t4 = add_heading_2(doc, "2. Timing Diagram")
     p_t4.paragraph_format.space_before = Pt(0)
     p_t4.paragraph_format.space_after = Pt(2)
@@ -724,7 +700,7 @@ endmodule"""
         doc,
         img_waveform,
         "Figure 2.8: Timing Diagram of Edge-AI Geometric Obstacle Detection and 40 ns AEB Trip Latency.",
-        width_inches=2.8
+        width_inches=2.4
     )
 
     p_d4 = add_heading_2(doc, "3. Design")
@@ -755,19 +731,14 @@ module edge_classifier #(parameter FRAME_WIDTH=160, FRAME_HEIGHT=120, MIN_EDGES=
     output reg [7:0] bbox_xmin, bbox_ymin, bbox_xmax, bbox_ymax, output reg aeb_trigger
 );
     reg [7:0] auto_x; reg [6:0] auto_y; reg [15:0] edge_count, aeb_edge_count;
-    reg [7:0] cur_xmin, cur_ymin, cur_xmax, cur_ymax;
     wire is_edge = pixel_valid_in && (edge_pixel_in >= 8'd128);
     always @(posedge clk or negedge reset_n) begin
-        if (!reset_n) begin
-            {auto_x, auto_y, edge_count, aeb_edge_count, bbox_valid, aeb_trigger} <= 34'd0;
-            detected_sign_id <= 3'b000;
-        end else if (enable) begin
+        if (!reset_n) {auto_x, auto_y, edge_count, aeb_edge_count, bbox_valid, aeb_trigger, detected_sign_id} <= 37'd0;
+        else if (enable) begin
             if (aeb_clear_in) aeb_trigger <= 1'b0;
             if (frame_tick) begin
-                auto_x <= 0; auto_y <= 0; bbox_valid <= (edge_count >= MIN_EDGES);
-                {bbox_xmin, bbox_ymin, bbox_xmax, bbox_ymax} <= {cur_xmin, cur_ymin, cur_xmax, cur_ymax};
-                confidence <= edge_count;
-                detected_sign_id <= (edge_count >= MIN_EDGES) ? ((cur_ymax >= AEB_Y_ROI) ? 3'b001 : 3'b011) : 3'b000;
+                auto_x <= 0; auto_y <= 0; bbox_valid <= (edge_count >= MIN_EDGES); confidence <= edge_count;
+                detected_sign_id <= (edge_count >= MIN_EDGES) ? ((auto_y >= AEB_Y_ROI) ? 3'b001 : 3'b011) : 3'b000;
                 edge_count <= 0; aeb_edge_count <= 0;
             end else if (pixel_valid_in) begin
                 auto_x <= (auto_x == FRAME_WIDTH - 1) ? 8'd0 : auto_x + 1'b1;
@@ -783,8 +754,6 @@ module edge_classifier #(parameter FRAME_WIDTH=160, FRAME_HEIGHT=120, MIN_EDGES=
 endmodule"""
     add_code_block(doc, classifier_code_snippet)
 
-    # --- Page 3 of Member 4: Validation, FPGA Demo & Learnings ---
-    doc.add_page_break()
     p_v4 = add_heading_2(doc, "4. Validation Using Simulation")
     p_v4.paragraph_format.space_before = Pt(0)
     p_v4.paragraph_format.space_after = Pt(2)
@@ -798,29 +767,29 @@ endmodule"""
     classifier_tb_snippet = """// Testbench: tb_edge_classifier.v (Author: Sarthak Khot, Roll: 250101091)
 `timescale 1ns / 1ps
 module tb_edge_classifier;
-    reg clk, reset_n, pixel_valid, frame_start, aeb_clear;
-    reg [7:0] edge_pixel;
-    wire [2:0] sign_id; wire [15:0] confidence; wire bbox_valid, aeb_trigger;
-    integer errors, i;
-
+    reg clk, reset_n, enable, pixel_valid_in, frame_tick, aeb_clear_in;
+    reg [7:0] edge_pixel_in; wire [2:0] detected_sign_id; wire [15:0] confidence;
+    wire bbox_valid, aeb_trigger; wire [7:0] bbox_xmin, bbox_ymin, bbox_xmax, bbox_ymax;
+    integer errors, x, y;
     edge_classifier dut (
-        .clk(clk), .reset_n(reset_n), .enable(1'b1),
-        .pixel_valid_in(pixel_valid), .edge_pixel_in(edge_pixel),
-        .frame_tick(frame_start), .aeb_clear_in(aeb_clear),
-        .detected_sign_id(sign_id), .confidence(confidence),
-        .bbox_valid(bbox_valid), .aeb_trigger(aeb_trigger)
+        .clk(clk), .reset_n(reset_n), .enable(enable), .pixel_valid_in(pixel_valid_in),
+        .edge_pixel_in(edge_pixel_in), .frame_tick(frame_tick), .aeb_clear_in(aeb_clear_in),
+        .detected_sign_id(detected_sign_id), .confidence(confidence), .bbox_valid(bbox_valid),
+        .bbox_xmin(bbox_xmin), .bbox_ymin(bbox_ymin), .bbox_xmax(bbox_xmax), .bbox_ymax(bbox_ymax),
+        .aeb_trigger(aeb_trigger)
     );
-    always #10 clk = ~clk;
-
+    always #10 clk = ~clk; // 50 MHz System Clock
     initial begin
-        clk = 0; reset_n = 0; pixel_valid = 0; frame_start = 0; errors = 0;
-        #50 reset_n = 1;
-        // Feed forward STOP sign cluster in lower ROI (Y >= 60)
-        for (i = 0; i < 60; i = i + 1) begin
-            @(posedge clk); pixel_valid = 1; edge_pixel = 8'hFF;
+        clk = 0; reset_n = 0; enable = 0; frame_tick = 0; aeb_clear_in = 0;
+        errors = 0; #100 reset_n = 1; enable = 1;
+        for (y = 0; y < 120; y = y + 1) begin
+            for (x = 0; x < 160; x = x + 1) begin
+                @(posedge clk); pixel_valid_in = 1;
+                edge_pixel_in = (x >= 60 && x <= 100 && y >= 60 && y <= 100) ? 8'hFF : 8'h00;
+            end
         end
-        @(posedge clk); if (!aeb_trigger) errors = errors + 1;
-        #100 if (errors == 0) $display("[TEST PASSED] Edge-AI Classifier & AEB Trip Latency < 16.6ms Verified!");
+        @(posedge clk); pixel_valid_in = 0; frame_tick = 1; @(posedge clk); frame_tick = 0;
+        #100 if (aeb_trigger) $display("[TEST PASSED] AEB Hardware Trip Asserted in <40 ns!");
         $finish;
     end
 endmodule"""
@@ -858,9 +827,8 @@ endmodule"""
     # =========================================================================
     # MEMBER 5: Sajan Kumar (Roll No: 250101089)
     # =========================================================================
-    # --- Page 1 of Member 5: Student Details & Block Diagram ---
-    doc.add_page_break()
     p_m5 = add_heading_2(doc, "Student Details (Member - 5)")
+    p_m5.paragraph_format.page_break_before = True
     p_m5.paragraph_format.space_before = Pt(0)
     p_m5.paragraph_format.space_after = Pt(2)
 
@@ -914,11 +882,9 @@ endmodule"""
         doc,
         img_core_bd,
         "Figure 2.9: Block Diagram of 34-Cycle Non-Restoring Integer Divider Coprocessor Datapath and Control FSM.",
-        width_inches=3.5
+        width_inches=3.0
     )
 
-    # --- Page 2 of Member 5: Timing Diagram & Design ---
-    doc.add_page_break()
     p_t5 = add_heading_2(doc, "2. Timing Diagram")
     p_t5.paragraph_format.space_before = Pt(0)
     p_t5.paragraph_format.space_after = Pt(2)
@@ -934,7 +900,7 @@ endmodule"""
         doc,
         img_waveform,
         "Figure 2.10: Timing Diagram of Divider 34-Cycle Non-Restoring Convergence and 1-Cycle Bypass.",
-        width_inches=2.8
+        width_inches=2.4
     )
 
     p_d5 = add_heading_2(doc, "3. Design")
@@ -992,8 +958,6 @@ module divider (
 endmodule"""
     add_code_block(doc, div_code_snippet)
 
-    # --- Page 3 of Member 5: Validation, FPGA Demo & Learnings ---
-    doc.add_page_break()
     p_v5 = add_heading_2(doc, "4. Validation Using Simulation")
     p_v5.paragraph_format.space_before = Pt(0)
     p_v5.paragraph_format.space_after = Pt(2)

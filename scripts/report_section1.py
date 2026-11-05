@@ -26,9 +26,15 @@ def build_section_1(doc, helpers):
     # -------------------------------------------------------------------------
     # Top Level Headings
     # -------------------------------------------------------------------------
-    p_top = add_heading_1(doc, "Final Report")
+    p_top = doc.add_paragraph()
     p_top.paragraph_format.space_before = Pt(0)
     p_top.paragraph_format.space_after = Pt(2)
+    p_top.paragraph_format.keep_with_next = True
+    r_top = p_top.add_run("Final Report")
+    r_top.font.name = "Calibri"
+    r_top.font.size = Pt(28.0)
+    r_top.font.bold = True
+    r_top.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
     
     p_sec1 = add_heading_1(doc, "Section 1: Overall Project Status")
     p_sec1.paragraph_format.space_before = Pt(4)
@@ -154,19 +160,19 @@ def build_section_1(doc, helpers):
     t0.alignment = WD_TABLE_ALIGNMENT.CENTER
     t0.autofit = False
     set_clean_table_borders(t0)
-    col_w_0 = [Inches(1.4), Inches(2.7), Inches(0.9), Inches(1.8)]
+    col_w_0 = [Inches(1.5), Inches(2.7), Inches(1.1), Inches(1.7)]
 
     h_t0 = ["Component", "Description", "Status (Done / Partial / Not Started)", "Evidence"]
     for j, h in enumerate(h_t0):
         cell = t0.cell(0, j)
         cell.width = col_w_0[j]
         set_cell_bg(cell, "F2F4F7")
-        set_cell_margins(cell, top=45, bottom=45, left=60, right=60)
+        set_cell_margins(cell, top=45, bottom=45, left=65, right=65)
         p = cell.paragraphs[0]
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         run = p.add_run(h)
         run.font.name = "Calibri"
-        run.font.size = Pt(9.0)
+        run.font.size = Pt(11.5)
         run.font.bold = True
         run.font.color.rgb = RGBColor(0x10, 0x18, 0x28)
     style_header_row(t0.rows[0])
@@ -177,12 +183,12 @@ def build_section_1(doc, helpers):
         for j, val in enumerate(rdata):
             cell = row.cells[j]
             cell.width = col_w_0[j]
-            set_cell_margins(cell, top=40, bottom=40, left=60, right=60)
+            set_cell_margins(cell, top=40, bottom=40, left=65, right=65)
             p = cell.paragraphs[0]
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER if j in (0, 2) else WD_ALIGN_PARAGRAPH.LEFT
             run = p.add_run(val)
             run.font.name = "Calibri"
-            run.font.size = Pt(8.5)
+            run.font.size = Pt(11.0)
             if j == 0:
                 run.font.bold = True
             elif j == 2:
@@ -224,19 +230,19 @@ def build_section_1(doc, helpers):
     t1.alignment = WD_TABLE_ALIGNMENT.CENTER
     t1.autofit = False
     set_clean_table_borders(t1)
-    col_w_1 = [Inches(1.6), Inches(2.6), Inches(1.5), Inches(1.1)]
+    col_w_1 = [Inches(1.7), Inches(2.4), Inches(1.6), Inches(1.3)]
 
     h_t1 = ["Module", "Purpose", "File", "Software/Hardware module?"]
     for j, h in enumerate(h_t1):
         cell = t1.cell(0, j)
         cell.width = col_w_1[j]
         set_cell_bg(cell, "F2F4F7")
-        set_cell_margins(cell, top=45, bottom=45, left=60, right=60)
+        set_cell_margins(cell, top=45, bottom=45, left=65, right=65)
         p = cell.paragraphs[0]
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         run = p.add_run(h)
         run.font.name = "Calibri"
-        run.font.size = Pt(9.0)
+        run.font.size = Pt(11.5)
         run.font.bold = True
         run.font.color.rgb = RGBColor(0x10, 0x18, 0x28)
     style_header_row(t1.rows[0])
@@ -247,12 +253,12 @@ def build_section_1(doc, helpers):
         for j, val in enumerate(rdata):
             cell = row.cells[j]
             cell.width = col_w_1[j]
-            set_cell_margins(cell, top=35, bottom=35, left=60, right=60)
+            set_cell_margins(cell, top=35, bottom=35, left=65, right=65)
             p = cell.paragraphs[0]
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER if j == 3 else WD_ALIGN_PARAGRAPH.LEFT
             run = p.add_run(val)
             run.font.name = "Calibri"
-            run.font.size = Pt(8.5)
+            run.font.size = Pt(11.0)
             if j == 0:
                 run.font.bold = True
 
@@ -373,35 +379,35 @@ def build_section_1(doc, helpers):
 
     # Cycle-Accurate Timing Trace Table (C1 to C40 summary)
     cycle_trace_data = [
-        ("C1–C3", "IF: Fetch ADAS Loop", "IDLE", "Idle", "Idle", "Bypass", "No Edges", "Active Video", "0", "Core fetches telemetry polling instruction from imem BRAM (0x0000)."),
-        ("C4–C6", "EX: Check UART Status", "IDLE", "Idle", "Idle", "Seed Sync", "No Edges", "Active Video", "0", "MMIO read to 0x8000_0014 (UART status); RX valid asserted."),
-        ("C7–C10", "EX: Read Pixel Stream", "IDLE", "Idle", "LineBuf Fill", "Descramble", "Acc X/Y", "Active Video", "0", "UART byte read; V2X cipher descrambles payload; line buffer shifts."),
-        ("C11–C18", "EX: Speed Regulate MUL", "READY", "Prod[63:0]", "Conv Stream", "Active", "Acc Moments", "Active Video", "0", "Single-cycle DSP48E1 multiplies velocity setpoint; Conv2D outputs 1 px/cyc."),
-        ("C19–C22", "EX: Coord Normalization", "DIV_STEP", "Busy", "Conv Stream", "Active", "Dense Cluster", "Active Video", "0", "Divider FSM enters iterative 32-cycle convergence; spatial centroid shifts."),
-        ("C23–C25", "IF/ID: Forward Stall", "DIV_STEP", "Busy", "Conv Stream", "Active", "ROI Exceeded", "Active Video", "0", "Hazard unit stalls pipeline waiting for divider; classifier detects STOP sign."),
-        ("C26–C27", "Core Interrupted", "RESTORE", "Done", "Conv Stream", "Active", "STOP_DETECT", "Active Video", "1 (Trip!)", "Classifier trips hardware AEB interlock (<16.6ms); red brake LED asserts."),
-        ("C28–C32", "EX: Emergency Brake ISR", "IDLE", "Result Valid", "Bypass", "Active", "Hold Alarm", "Active Video", "1 (Brake)", "Divider retires; core branches to AEB ISR; forces speed = 0 km/h on HUD."),
-        ("C33–C36", "EX: MMIO Speed Override", "IDLE", "Idle", "Conv Stream", "Active", "Hold Alarm", "H-Sync Pulse", "1 (Brake)", "Core writes 0x0000 to seven_seg HUD register (0x8000_0030) and actuator."),
-        ("C37–C40", "EX: Telemetry UART TX", "IDLE", "Idle", "Conv Stream", "Active", "Reset ROI", "Active Video", "1 (Brake)", "Core transmits 15-byte framed packet (cmd=0x01, speed=0) back to host PC.")
+        ("C1–C3", "IF: Fetch ADAS Loop", "Line buffer standby; Cipher idle", "Cruising (Green LED, Speed=60 km/h)", "Core fetches telemetry polling loop from imem BRAM (0x0000)."),
+        ("C4–C6", "EX: Check UART Status", "Descrambler init (Seed sync 0xACE1)", "Cruising (Green LED, Speed=60 km/h)", "MMIO read to 0x8000_0014; RX valid asserted from host PC bridge."),
+        ("C7–C10", "EX: Read Pixel Stream", "Line buffer filling (160B FIFO stream)", "Cruising (Green LED, Speed=60 km/h)", "UART byte read; V2X Galois LFSR descrambles payload in real time."),
+        ("C11–C18", "EX: Speed Regulate MUL", "Conv2D streaming 1 px/cyc (9-MAC tree)", "Cruising (Green LED, Speed=60 km/h)", "Single-cycle DSP48E1 multiplies velocity setpoint; Conv2D outputs 1 px/cyc."),
+        ("C19–C22", "EX: Coord Normalization", "Conv2D active; Divider FSM step 1..4", "Cruising (Green LED, Speed=60 km/h)", "Divider FSM enters iterative non-restoring convergence; centroid shifts."),
+        ("C23–C25", "IF/ID: Forward Stall", "Dense edge cluster detected in window", "ROI limit warning (Amber LED)", "Hazard unit stalls pipeline waiting for divider; classifier detects obstacle."),
+        ("C26–C27", "Core Interrupted", "STOP_DETECT flag asserted (<40 ns)", "AEB TRIP! (Red LED, Hardware Trip)", "Classifier trips hardware AEB interlock (<16.6ms); red brake LED asserts."),
+        ("C28–C32", "EX: Emergency Brake ISR", "Classifier holds alarm; Conv active", "Braking active (0 km/h forced on HUD)", "Divider retires; core branches to AEB ISR; forces speed = 0 km/h on HUD."),
+        ("C33–C36", "EX: MMIO Speed Override", "BRAM display buffer updated", "Brake held (0 km/h HUD display)", "Core writes 0x0000 to seven_seg HUD register (0x8000_0030) and actuator."),
+        ("C37–C40", "EX: Telemetry UART TX", "Reset ROI; stream resume", "Safe stop confirmed (Red LED held)", "Core transmits 15-byte framed packet (cmd=0x01, speed=0) back to host PC.")
     ]
 
-    tc = doc.add_table(rows=len(cycle_trace_data) + 1, cols=10)
+    tc = doc.add_table(rows=len(cycle_trace_data) + 1, cols=5)
     tc.alignment = WD_TABLE_ALIGNMENT.CENTER
     tc.autofit = False
     set_clean_table_borders(tc)
-    col_w_c = [Inches(0.6), Inches(1.1), Inches(0.55), Inches(0.65), Inches(0.7), Inches(0.6), Inches(0.7), Inches(0.65), Inches(0.55), Inches(1.3)]
+    col_w_c = [Inches(1.1), Inches(1.3), Inches(1.6), Inches(1.4), Inches(1.6)]
 
-    h_tc = ["Cycles", "RV32 Core Stage", "Divider", "Multiplier", "Conv2D", "V2X LFSR", "Classifier", "VGA Sync", "AEB", "System Significance / Key Events"]
+    h_tc = ["Clock Cycles", "RV32 Core Stage", "Vision Accelerator & Cipher", "AEB & Hardware Actuator", "Microarchitectural Significance"]
     for j, h in enumerate(h_tc):
         cell = tc.cell(0, j)
         cell.width = col_w_c[j]
         set_cell_bg(cell, "F2F4F7")
-        set_cell_margins(cell, top=40, bottom=40, left=45, right=45)
+        set_cell_margins(cell, top=45, bottom=45, left=65, right=65)
         p = cell.paragraphs[0]
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         run = p.add_run(h)
         run.font.name = "Calibri"
-        run.font.size = Pt(8.0)
+        run.font.size = Pt(11.5)
         run.font.bold = True
         run.font.color.rgb = RGBColor(0x10, 0x18, 0x28)
     style_header_row(tc.rows[0])
@@ -412,15 +418,15 @@ def build_section_1(doc, helpers):
         for j, val in enumerate(rdata):
             cell = row.cells[j]
             cell.width = col_w_c[j]
-            set_cell_margins(cell, top=30, bottom=30, left=45, right=45)
+            set_cell_margins(cell, top=35, bottom=35, left=65, right=65)
             p = cell.paragraphs[0]
-            p.alignment = WD_ALIGN_PARAGRAPH.CENTER if j in (0, 2, 7, 8) else WD_ALIGN_PARAGRAPH.LEFT
+            p.alignment = WD_ALIGN_PARAGRAPH.CENTER if j == 0 else WD_ALIGN_PARAGRAPH.LEFT
             run = p.add_run(val)
             run.font.name = "Calibri"
-            run.font.size = Pt(7.5)
+            run.font.size = Pt(11.0)
             if j == 0:
                 run.font.bold = True
-            elif j == 8 and "1" in val:
+            elif "AEB TRIP" in val or "Hardware Trip" in val:
                 run.font.bold = True
                 run.font.color.rgb = RGBColor(0xDC, 0x26, 0x26)
 
@@ -455,7 +461,7 @@ def build_section_1(doc, helpers):
     t2.alignment = WD_TABLE_ALIGNMENT.CENTER
     t2.autofit = False
     set_clean_table_borders(t2)
-    col_w_2 = [Inches(3.4), Inches(3.4)]
+    col_w_2 = [Inches(3.4), Inches(3.6)]
 
     h_t2 = ["Metric", "Value"]
     for j, h in enumerate(h_t2):
@@ -467,7 +473,7 @@ def build_section_1(doc, helpers):
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         run = p.add_run(h)
         run.font.name = "Calibri"
-        run.font.size = Pt(9.0)
+        run.font.size = Pt(11.5)
         run.font.bold = True
         run.font.color.rgb = RGBColor(0x10, 0x18, 0x28)
     style_header_row(t2.rows[0])
@@ -483,7 +489,7 @@ def build_section_1(doc, helpers):
             p.alignment = WD_ALIGN_PARAGRAPH.LEFT if j == 0 else WD_ALIGN_PARAGRAPH.RIGHT
             run = p.add_run(val)
             run.font.name = "Calibri"
-            run.font.size = Pt(8.5)
+            run.font.size = Pt(11.0)
             if j == 0:
                 run.font.bold = True
 
@@ -508,19 +514,19 @@ def build_section_1(doc, helpers):
     t3.alignment = WD_TABLE_ALIGNMENT.CENTER
     t3.autofit = False
     set_clean_table_borders(t3)
-    col_w_3 = [Inches(2.8), Inches(1.2), Inches(1.2), Inches(1.6)]
+    col_w_3 = [Inches(2.6), Inches(1.1), Inches(1.4), Inches(1.9)]
 
     h_t3 = ["Resource", "Usage", "Available", "Utilization (%)"]
     for j, h in enumerate(h_t3):
         cell = t3.cell(0, j)
         cell.width = col_w_3[j]
         set_cell_bg(cell, "F2F4F7")
-        set_cell_margins(cell, top=45, bottom=45, left=60, right=60)
+        set_cell_margins(cell, top=45, bottom=45, left=65, right=65)
         p = cell.paragraphs[0]
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         run = p.add_run(h)
         run.font.name = "Calibri"
-        run.font.size = Pt(9.0)
+        run.font.size = Pt(11.5)
         run.font.bold = True
         run.font.color.rgb = RGBColor(0x10, 0x18, 0x28)
     style_header_row(t3.rows[0])
@@ -531,12 +537,12 @@ def build_section_1(doc, helpers):
         for j, val in enumerate(rdata):
             cell = row.cells[j]
             cell.width = col_w_3[j]
-            set_cell_margins(cell, top=35, bottom=35, left=60, right=60)
+            set_cell_margins(cell, top=35, bottom=35, left=65, right=65)
             p = cell.paragraphs[0]
             p.alignment = WD_ALIGN_PARAGRAPH.LEFT if j == 0 else WD_ALIGN_PARAGRAPH.CENTER
             run = p.add_run(val)
             run.font.name = "Calibri"
-            run.font.size = Pt(8.5)
+            run.font.size = Pt(11.0)
             if j == 0:
                 run.font.bold = True
             elif j == 3 and "Timing Met" in val:
@@ -605,7 +611,7 @@ def build_section_1(doc, helpers):
     t4.alignment = WD_TABLE_ALIGNMENT.CENTER
     t4.autofit = False
     set_clean_table_borders(t4)
-    col_w_4 = [Inches(2.2), Inches(4.6)]
+    col_w_4 = [Inches(2.2), Inches(4.8)]
 
     h_t4 = ["Component", "Description"]
     for j, h in enumerate(h_t4):
@@ -617,7 +623,7 @@ def build_section_1(doc, helpers):
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         run = p.add_run(h)
         run.font.name = "Calibri"
-        run.font.size = Pt(9.0)
+        run.font.size = Pt(11.5)
         run.font.bold = True
         run.font.color.rgb = RGBColor(0x10, 0x18, 0x28)
     style_header_row(t4.rows[0])
@@ -636,14 +642,14 @@ def build_section_1(doc, helpers):
         p0.alignment = WD_ALIGN_PARAGRAPH.LEFT
         r0 = p0.add_run(c_name)
         r0.font.name = "Calibri"
-        r0.font.size = Pt(8.5)
+        r0.font.size = Pt(11.0)
         r0.font.bold = True
         
         p1 = cell_1.paragraphs[0]
         p1.alignment = WD_ALIGN_PARAGRAPH.LEFT
         r1 = p1.add_run(c_desc)
         r1.font.name = "Calibri"
-        r1.font.size = Pt(8.5)
+        r1.font.size = Pt(11.0)
         if "youtu.be" in c_desc:
             r0.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
             r1.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
@@ -681,73 +687,73 @@ def build_section_1(doc, helpers):
 
     col_w_act = Inches(1.8)
     col_w_own = Inches(1.1)
-    col_w_day = Inches(0.095)
+    col_w_day = Inches(0.105)
 
     # Row 0: Month Headers
     row_0 = t5.rows[0]
     style_header_row(row_0)
     
     # Activity & Owner headers span in row 0
-    c0 = row_0.cells[0]; c0.width = col_w_act; set_cell_bg(c0, "F2F4F7"); set_cell_margins(c0, top=30, bottom=30, left=30, right=30)
-    p = c0.paragraphs[0]; p.alignment = WD_ALIGN_PARAGRAPH.CENTER; r = p.add_run("Activity"); r.font.name = "Calibri"; r.font.size = Pt(7.5); r.font.bold = True
+    c0 = row_0.cells[0]; c0.width = col_w_act; set_cell_bg(c0, "F2F4F7"); set_cell_margins(c0, top=35, bottom=35, left=40, right=40)
+    p = c0.paragraphs[0]; p.alignment = WD_ALIGN_PARAGRAPH.CENTER; r = p.add_run("Activity"); r.font.name = "Calibri"; r.font.size = Pt(11.5); r.font.bold = True
     
-    c1 = row_0.cells[1]; c1.width = col_w_own; set_cell_bg(c1, "F2F4F7"); set_cell_margins(c1, top=30, bottom=30, left=30, right=30)
-    p = c1.paragraphs[0]; p.alignment = WD_ALIGN_PARAGRAPH.CENTER; r = p.add_run("Owner"); r.font.name = "Calibri"; r.font.size = Pt(7.5); r.font.bold = True
+    c1 = row_0.cells[1]; c1.width = col_w_own; set_cell_bg(c1, "F2F4F7"); set_cell_margins(c1, top=35, bottom=35, left=40, right=40)
+    p = c1.paragraphs[0]; p.alignment = WD_ALIGN_PARAGRAPH.CENTER; r = p.add_run("Owner"); r.font.name = "Calibri"; r.font.size = Pt(11.5); r.font.bold = True
 
     for d in range(1, 32):
         c = row_0.cells[1 + d]
         c.width = col_w_day
         set_cell_bg(c, "E2E8F0")
-        set_cell_margins(c, top=20, bottom=20, left=10, right=10)
+        set_cell_margins(c, top=20, bottom=20, left=5, right=5)
         p = c.paragraphs[0]; p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         r = p.add_run("Oct") if d == 16 else p.add_run("")
-        r.font.name = "Calibri"; r.font.size = Pt(6.5); r.font.bold = True
+        r.font.name = "Calibri"; r.font.size = Pt(9.0); r.font.bold = True
 
     for d in range(1, 9):
         c = row_0.cells[32 + d]
         c.width = col_w_day
         set_cell_bg(c, "CBD5E1")
-        set_cell_margins(c, top=20, bottom=20, left=10, right=10)
+        set_cell_margins(c, top=20, bottom=20, left=5, right=5)
         p = c.paragraphs[0]; p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         r = p.add_run("Nov") if d == 4 else p.add_run("")
-        r.font.name = "Calibri"; r.font.size = Pt(6.5); r.font.bold = True
+        r.font.name = "Calibri"; r.font.size = Pt(9.0); r.font.bold = True
 
     # Row 1: Day Numbers
     row_1 = t5.rows[1]
     style_header_row(row_1)
-    c0 = row_1.cells[0]; c0.width = col_w_act; set_cell_bg(c0, "F2F4F7"); set_cell_margins(c0, top=25, bottom=25, left=30, right=30)
-    c1 = row_1.cells[1]; c1.width = col_w_own; set_cell_bg(c1, "F2F4F7"); set_cell_margins(c1, top=25, bottom=25, left=30, right=30)
+    c0 = row_1.cells[0]; c0.width = col_w_act; set_cell_bg(c0, "F2F4F7"); set_cell_margins(c0, top=25, bottom=25, left=40, right=40)
+    c1 = row_1.cells[1]; c1.width = col_w_own; set_cell_bg(c1, "F2F4F7"); set_cell_margins(c1, top=25, bottom=25, left=40, right=40)
     
     for d in range(1, 32):
         c = row_1.cells[1 + d]
         c.width = col_w_day
         set_cell_bg(c, "F8FAFC")
-        set_cell_margins(c, top=15, bottom=15, left=5, right=5)
+        set_cell_margins(c, top=15, bottom=15, left=2, right=2)
         p = c.paragraphs[0]; p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         r = p.add_run(str(d))
-        r.font.name = "Calibri"; r.font.size = Pt(5.5); r.font.bold = True
+        r.font.name = "Calibri"; r.font.size = Pt(8.0); r.font.bold = True
 
     for d in range(1, 9):
         c = row_1.cells[32 + d]
         c.width = col_w_day
         set_cell_bg(c, "F1F5F9")
-        set_cell_margins(c, top=15, bottom=15, left=5, right=5)
+        set_cell_margins(c, top=15, bottom=15, left=2, right=2)
         p = c.paragraphs[0]; p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         r = p.add_run(str(d))
-        r.font.name = "Calibri"; r.font.size = Pt(5.5); r.font.bold = True
+        r.font.name = "Calibri"; r.font.size = Pt(8.0); r.font.bold = True
 
     # Activity Rows
     for i, (act, own, start_day, end_day) in enumerate(gantt_activities):
         row = t5.rows[i + 2]
         style_row_cant_split(row)
         
-        ca = row.cells[0]; ca.width = col_w_act; set_cell_margins(ca, top=20, bottom=20, left=30, right=30)
+        ca = row.cells[0]; ca.width = col_w_act; set_cell_margins(ca, top=25, bottom=25, left=40, right=40)
         pa = ca.paragraphs[0]; pa.alignment = WD_ALIGN_PARAGRAPH.LEFT
-        ra = pa.add_run(act); ra.font.name = "Calibri"; ra.font.size = Pt(7.0); ra.font.bold = True
+        ra = pa.add_run(act); ra.font.name = "Calibri"; ra.font.size = Pt(11.0); ra.font.bold = True
         
-        co = row.cells[1]; co.width = col_w_own; set_cell_margins(co, top=20, bottom=20, left=30, right=30)
+        co = row.cells[1]; co.width = col_w_own; set_cell_margins(co, top=25, bottom=25, left=40, right=40)
         po = co.paragraphs[0]; po.alignment = WD_ALIGN_PARAGRAPH.LEFT
-        ro = po.add_run(own); ro.font.name = "Calibri"; ro.font.size = Pt(6.5)
+        ro = po.add_run(own); ro.font.name = "Calibri"; ro.font.size = Pt(11.0)
 
         for d in range(1, 40): # Oct 1..31 is 1..31, Nov 1..8 is 32..39
             cd = row.cells[1 + d]
@@ -786,19 +792,19 @@ def build_section_1(doc, helpers):
     t6.alignment = WD_TABLE_ALIGNMENT.CENTER
     t6.autofit = False
     set_clean_table_borders(t6)
-    col_w_6 = [Inches(2.0), Inches(0.9), Inches(0.8), Inches(1.1), Inches(2.0)]
+    col_w_6 = [Inches(1.8), Inches(1.1), Inches(0.9), Inches(1.3), Inches(1.9)]
 
     h_t6 = ["Risk", "Status (New / Ongoing / Resolved)", "Impact (High, Medium)", "Owner", "Resolution & Mitigation"]
     for j, h in enumerate(h_t6):
         cell = t6.cell(0, j)
         cell.width = col_w_6[j]
         set_cell_bg(cell, "F2F4F7")
-        set_cell_margins(cell, top=45, bottom=45, left=60, right=60)
+        set_cell_margins(cell, top=45, bottom=45, left=65, right=65)
         p = cell.paragraphs[0]
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         run = p.add_run(h)
         run.font.name = "Calibri"
-        run.font.size = Pt(9.0)
+        run.font.size = Pt(11.5)
         run.font.bold = True
         run.font.color.rgb = RGBColor(0x10, 0x18, 0x28)
     style_header_row(t6.rows[0])
@@ -809,12 +815,12 @@ def build_section_1(doc, helpers):
         for j, val in enumerate(rdata):
             cell = row.cells[j]
             cell.width = col_w_6[j]
-            set_cell_margins(cell, top=35, bottom=35, left=60, right=60)
+            set_cell_margins(cell, top=35, bottom=35, left=65, right=65)
             p = cell.paragraphs[0]
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER if j in (1, 2) else WD_ALIGN_PARAGRAPH.LEFT
             run = p.add_run(val)
             run.font.name = "Calibri"
-            run.font.size = Pt(8.5)
+            run.font.size = Pt(11.0)
             if j == 0:
                 run.font.bold = True
             elif j == 1:
@@ -856,19 +862,19 @@ def build_section_1(doc, helpers):
     t7.alignment = WD_TABLE_ALIGNMENT.CENTER
     t7.autofit = False
     set_clean_table_borders(t7)
-    col_w_7 = [Inches(2.2), Inches(3.6), Inches(1.0)]
+    col_w_7 = [Inches(2.2), Inches(3.8), Inches(1.0)]
 
     h_t7 = ["Member", "Planned", "Status (Done, Not done)"]
     for j, h in enumerate(h_t7):
         cell = t7.cell(0, j)
         cell.width = col_w_7[j]
         set_cell_bg(cell, "F2F4F7")
-        set_cell_margins(cell, top=45, bottom=45, left=60, right=60)
+        set_cell_margins(cell, top=45, bottom=45, left=65, right=65)
         p = cell.paragraphs[0]
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         run = p.add_run(h)
         run.font.name = "Calibri"
-        run.font.size = Pt(9.0)
+        run.font.size = Pt(11.5)
         run.font.bold = True
         run.font.color.rgb = RGBColor(0x10, 0x18, 0x28)
     style_header_row(t7.rows[0])
@@ -879,12 +885,12 @@ def build_section_1(doc, helpers):
         for j, val in enumerate((m, pl, st)):
             cell = row.cells[j]
             cell.width = col_w_7[j]
-            set_cell_margins(cell, top=35, bottom=35, left=60, right=60)
+            set_cell_margins(cell, top=35, bottom=35, left=65, right=65)
             p = cell.paragraphs[0]
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER if j == 2 else WD_ALIGN_PARAGRAPH.LEFT
             run = p.add_run(val)
             run.font.name = "Calibri"
-            run.font.size = Pt(8.5)
+            run.font.size = Pt(11.0)
             if j == 0:
                 run.font.bold = True
             elif j == 2:
@@ -894,7 +900,8 @@ def build_section_1(doc, helpers):
     # -------------------------------------------------------------------------
     # 10. GitHub Snapshot
     # -------------------------------------------------------------------------
-    add_heading_2(doc, "10. GitHub Snapshot")
+    p_gh = add_heading_2(doc, "10. GitHub Snapshot")
+    p_gh.paragraph_format.page_break_before = True
     add_body_p(
         doc,
         "Repository Link: https://github.com/RsbhThakur/AutoVision.git\n"
@@ -917,19 +924,19 @@ def build_section_1(doc, helpers):
     t8.alignment = WD_TABLE_ALIGNMENT.CENTER
     t8.autofit = False
     set_clean_table_borders(t8)
-    col_w_8 = [Inches(4.6), Inches(2.2)]
+    col_w_8 = [Inches(4.6), Inches(2.4)]
 
     h_t8 = ["Member", "Commits (count)"]
     for j, h in enumerate(h_t8):
         cell = t8.cell(0, j)
         cell.width = col_w_8[j]
         set_cell_bg(cell, "F2F4F7")
-        set_cell_margins(cell, top=45, bottom=45, left=60, right=60)
+        set_cell_margins(cell, top=45, bottom=45, left=65, right=65)
         p = cell.paragraphs[0]
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         run = p.add_run(h)
         run.font.name = "Calibri"
-        run.font.size = Pt(9.0)
+        run.font.size = Pt(11.5)
         run.font.bold = True
         run.font.color.rgb = RGBColor(0x10, 0x18, 0x28)
     style_header_row(t8.rows[0])
@@ -940,12 +947,12 @@ def build_section_1(doc, helpers):
         for j, val in enumerate((m, c)):
             cell = row.cells[j]
             cell.width = col_w_8[j]
-            set_cell_margins(cell, top=35, bottom=35, left=60, right=60)
+            set_cell_margins(cell, top=35, bottom=35, left=65, right=65)
             p = cell.paragraphs[0]
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER if j == 1 else WD_ALIGN_PARAGRAPH.LEFT
             run = p.add_run(val)
             run.font.name = "Calibri"
-            run.font.size = Pt(8.5)
+            run.font.size = Pt(11.0)
             if "Total" in m:
                 run.font.bold = True
             elif j == 0:
@@ -972,19 +979,19 @@ def build_section_1(doc, helpers):
     t9.alignment = WD_TABLE_ALIGNMENT.CENTER
     t9.autofit = False
     set_clean_table_borders(t9)
-    col_w_9 = [Inches(2.5), Inches(4.3)]
+    col_w_9 = [Inches(2.5), Inches(4.5)]
 
     h_t9 = ["Commit Title", "Description"]
     for j, h in enumerate(h_t9):
         cell = t9.cell(0, j)
         cell.width = col_w_9[j]
         set_cell_bg(cell, "F2F4F7")
-        set_cell_margins(cell, top=45, bottom=45, left=60, right=60)
+        set_cell_margins(cell, top=45, bottom=45, left=65, right=65)
         p = cell.paragraphs[0]
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         run = p.add_run(h)
         run.font.name = "Calibri"
-        run.font.size = Pt(9.0)
+        run.font.size = Pt(11.5)
         run.font.bold = True
         run.font.color.rgb = RGBColor(0x10, 0x18, 0x28)
     style_header_row(t9.rows[0])
@@ -995,12 +1002,12 @@ def build_section_1(doc, helpers):
         for j, val in enumerate((ct, cd)):
             cell = row.cells[j]
             cell.width = col_w_9[j]
-            set_cell_margins(cell, top=35, bottom=35, left=60, right=60)
+            set_cell_margins(cell, top=35, bottom=35, left=65, right=65)
             p = cell.paragraphs[0]
             p.alignment = WD_ALIGN_PARAGRAPH.LEFT
             run = p.add_run(val)
             run.font.name = "Calibri"
-            run.font.size = Pt(8.5)
+            run.font.size = Pt(11.0)
             if j == 0:
                 run.font.bold = True
 
