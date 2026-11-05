@@ -5,8 +5,12 @@ AutoVision-RISC-V: Final Report - Section 2 Generator (Individual Contributions)
 Academic Standard: IIT Guwahati CS322 / EE330 Advanced Computer Architecture
 Target Hardware: AMD Xilinx Artix-7 XC7A100T-1CSG324C (Digilent Nexys A7-100T)
 Group Number: Group 21
-Team Members: Rishabh Thakur, Prakhar Mourya, Rohit Yadav, Sarthak Khot, Sajan Kumar
-Layout: Dedicated 3-Page Structure per Team Member (15 Pages Total, 27 Pages Document)
+Team Members:
+  1. Rishabh Thakur (Roll No: 250101084) - Lead Hardware & System Architect
+  2. Prakhar Mourya (Roll No: 250101076) - Hardware & Verification Engineer
+  3. Rohit Yadav (Roll No: 250101086) - Vision Accelerator & Cryptography Architect
+  4. Sarthak Khot (Roll No: 250101091) - SoC Interconnect & Peripherals Engineer
+  5. Sajan Kumar (Roll No: 250101089) - Core Microarchitecture & Verification Engineer
 ==============================================================================
 """
 
@@ -15,7 +19,7 @@ import docx
 from docx.shared import Inches, Pt, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 
-def build_section_2(doc, helpers):
+def build_member_1(doc, helpers, with_sec2_header=False):
     (
         set_cell_margins, set_cell_bg, set_clean_table_borders,
         style_row_cant_split, style_header_row, make_callout_box,
@@ -23,24 +27,25 @@ def build_section_2(doc, helpers):
         add_body_p, add_image_box, ASSETS_DIR, add_code_block
     ) = helpers
 
-    # Landscape Diagram Asset Paths
     img_vision_bd = os.path.join(ASSETS_DIR, "handdrawn_vision_clean.png")
     img_core_bd   = os.path.join(ASSETS_DIR, "handdrawn_core_clean.png")
     img_waveform  = os.path.join(ASSETS_DIR, "handdrawn_timing_clean.png")
 
+    if with_sec2_header:
+        p_sec2 = add_heading_1(doc, "Section 2: Individual Contribution")
+        p_sec2.paragraph_format.space_before = Pt(0)
+        p_sec2.paragraph_format.space_after = Pt(2)
+        p_sec2.paragraph_format.page_break_before = True
+
+    p_m1 = add_heading_2(doc, "Student Details (Member - 1)")
+    p_m1.paragraph_format.space_before = Pt(0)
+    p_m1.paragraph_format.space_after = Pt(2)
+    if not with_sec2_header:
+        p_m1.paragraph_format.page_break_before = True
+
     # =========================================================================
     # MEMBER 1: Rishabh Thakur (Roll No: 250101084)
     # =========================================================================
-    # --- Page 1 of Member 1: Student Details & Block Diagram ---
-    p_sec2 = add_heading_1(doc, "Section 2: Individual Contribution")
-    p_sec2.paragraph_format.space_before = Pt(0)
-    p_sec2.paragraph_format.space_after = Pt(2)
-    p_sec2.paragraph_format.page_break_before = True
-
-    p_m1 = add_heading_2(doc, "Student Details (Member - 1)")
-    p_m1.paragraph_format.space_before = Pt(2)
-    p_m1.paragraph_format.space_after = Pt(2)
-    
     make_callout_box(
         doc,
         "Student Profile: Member 1",
@@ -51,7 +56,7 @@ def build_section_2(doc, helpers):
         bg_color="F8FAFC",
         border_color="003366"
     )
-
+    
     add_body_p(
         doc,
         "Students must be able to explain the code they submit (whether provided or written by them). "
@@ -65,7 +70,7 @@ def build_section_2(doc, helpers):
         bold_prefix="Select ONE hardware module you implemented and fill the details below: ",
         space_after=2
     )
-
+    
     add_heading_2(doc, "1. Block Diagram")
     add_body_p(
         doc,
@@ -93,7 +98,7 @@ def build_section_2(doc, helpers):
         "Figure 2.1: Block Diagram of Conv2D Spatial Convolver Datapath with Circular Line Buffers and Parallel 9-MAC Tree.",
         width_inches=3.0
     )
-
+    
     p_t1 = add_heading_2(doc, "2. Timing Diagram")
     p_t1.paragraph_format.space_before = Pt(0)
     p_t1.paragraph_format.space_after = Pt(2)
@@ -112,7 +117,7 @@ def build_section_2(doc, helpers):
         "Figure 2.2: Timing Diagram of Conv2D Line Buffer Preload and Continuous 1-Pixel/Cycle Streaming Output.",
         width_inches=2.4
     )
-
+    
     p_d1 = add_heading_2(doc, "3. Design")
     p_d1.paragraph_format.space_before = Pt(2)
     p_d1.paragraph_format.space_after = Pt(2)
@@ -131,14 +136,14 @@ def build_section_2(doc, helpers):
         space_after=1
     )
     add_body_p(doc, "Share a snippet (around 100 lines or less) of the module:", bold_prefix="● Hardware Verilog Snippet: ", space_after=1)
-
+    
     conv2d_code_snippet = """// Module: conv2d_engine.v (Author: Rishabh Thakur, Roll: 250101084)
-`timescale 1ns / 1ps
-module conv2d_engine #(parameter LINE_WIDTH = 160, FRAME_HEIGHT = 120)(
+    `timescale 1ns / 1ps
+    module conv2d_engine #(parameter LINE_WIDTH = 160, FRAME_HEIGHT = 120)(
     input wire clk, reset_n, enable, pixel_valid_in, input wire [1:0] filter_mode,
     input wire [7:0] edge_threshold, pixel_in,
     output reg pixel_valid_out, output reg [7:0] pixel_out, output wire [7:0] raw_center_pixel
-);
+    );
     wire [7:0] r0, r1, r2; reg [7:0] p00,p01,p02, p10,p11,p12, p20,p21,p22;
     conv2d_line_buffer #(.LINE_WIDTH(LINE_WIDTH)) u_line_buf (
         .clk(clk), .reset_n(reset_n), .pixel_valid_in(pixel_valid_in && enable),
@@ -167,9 +172,9 @@ module conv2d_engine #(parameter LINE_WIDTH = 160, FRAME_HEIGHT = 120)(
             endcase
         end
     end assign raw_center_pixel = p11;
-endmodule"""
+    endmodule"""
     add_code_block(doc, conv2d_code_snippet)
-
+    
     p_v1 = add_heading_2(doc, "4. Validation Using Simulation")
     p_v1.paragraph_format.space_before = Pt(0)
     p_v1.paragraph_format.space_after = Pt(2)
@@ -179,10 +184,10 @@ endmodule"""
         bold_prefix="If Testbench was written: ",
         space_after=2
     )
-
+    
     conv2d_tb_snippet = """// Testbench: tb_conv2d.v (Author: Rishabh Thakur, Roll: 250101084)
-`timescale 1ns / 1ps
-module tb_conv2d;
+    `timescale 1ns / 1ps
+    module tb_conv2d;
     reg clk, reset_n, enable, pixel_valid_in; reg [1:0] filter_mode;
     reg [7:0] edge_threshold, pixel_in; wire pixel_valid_out; wire [7:0] pixel_out, raw_center_pixel;
     integer errors, i;
@@ -203,16 +208,16 @@ module tb_conv2d;
         if (errors == 0) $display("[TEST PASSED] Conv2D Sobel Engine 100% Verified against OpenCV Reference!");
         $finish;
     end
-endmodule"""
+    endmodule"""
     add_code_block(doc, conv2d_tb_snippet)
-
+    
     add_body_p(
         doc,
         "Zero errors across 19,200 pixel streaming simulation. Output hex dump matches OpenCV Sobel filter golden model with MSE = 0.0000.",
         bold_prefix="● Simulation Verification Results: ",
         space_after=3
     )
-
+    
     add_heading_2(doc, "5. FPGA Demo")
     add_body_p(
         doc,
@@ -222,7 +227,7 @@ endmodule"""
         bold_prefix="Was the functionality checked on FPGA? ",
         space_after=3
     )
-
+    
     add_heading_2(doc, "6. Learnings (2–3 lines)")
     add_body_p(
         doc,
@@ -237,14 +242,33 @@ endmodule"""
         space_after=4
     )
 
+def build_member_2(doc, helpers, with_sec2_header=False):
+    (
+        set_cell_margins, set_cell_bg, set_clean_table_borders,
+        style_row_cant_split, style_header_row, make_callout_box,
+        add_heading_1, add_heading_2, add_heading_3,
+        add_body_p, add_image_box, ASSETS_DIR, add_code_block
+    ) = helpers
+
+    img_vision_bd = os.path.join(ASSETS_DIR, "handdrawn_vision_clean.png")
+    img_core_bd   = os.path.join(ASSETS_DIR, "handdrawn_core_clean.png")
+    img_waveform  = os.path.join(ASSETS_DIR, "handdrawn_timing_clean.png")
+
+    if with_sec2_header:
+        p_sec2 = add_heading_1(doc, "Section 2: Individual Contribution")
+        p_sec2.paragraph_format.space_before = Pt(0)
+        p_sec2.paragraph_format.space_after = Pt(2)
+        p_sec2.paragraph_format.page_break_before = True
+
+    p_m2 = add_heading_2(doc, "Student Details (Member - 2)")
+    p_m2.paragraph_format.space_before = Pt(0)
+    p_m2.paragraph_format.space_after = Pt(2)
+    if not with_sec2_header:
+        p_m2.paragraph_format.page_break_before = True
+
     # =========================================================================
     # MEMBER 2: Prakhar Mourya (Roll No: 250101076)
     # =========================================================================
-    p_m2 = add_heading_2(doc, "Student Details (Member - 2)")
-    p_m2.paragraph_format.page_break_before = True
-    p_m2.paragraph_format.space_before = Pt(0)
-    p_m2.paragraph_format.space_after = Pt(2)
-
     make_callout_box(
         doc,
         "Student Profile: Member 2",
@@ -255,7 +279,7 @@ endmodule"""
         bg_color="F8FAFC",
         border_color="003366"
     )
-
+    
     add_body_p(
         doc,
         "Students must be able to explain the code they submit (whether provided or written by them). "
@@ -269,7 +293,7 @@ endmodule"""
         bold_prefix="Select ONE hardware module you implemented and fill the details below: ",
         space_after=2
     )
-
+    
     add_heading_2(doc, "1. Block Diagram")
     add_body_p(
         doc,
@@ -296,7 +320,7 @@ endmodule"""
         "Figure 2.3: Block Diagram of Single-Cycle Multiplier Coprocessor Datapath mapped to DSP48E1 hard slices.",
         width_inches=3.0
     )
-
+    
     p_t2 = add_heading_2(doc, "2. Timing Diagram")
     p_t2.paragraph_format.space_before = Pt(0)
     p_t2.paragraph_format.space_after = Pt(2)
@@ -314,7 +338,7 @@ endmodule"""
         "Figure 2.4: Timing Diagram of Multiplier Single-Cycle Execution with Zero Pipeline Stalls.",
         width_inches=2.4
     )
-
+    
     p_d2 = add_heading_2(doc, "3. Design")
     p_d2.paragraph_format.space_before = Pt(2)
     p_d2.paragraph_format.space_after = Pt(2)
@@ -333,14 +357,14 @@ endmodule"""
         space_after=1
     )
     add_body_p(doc, "Share a snippet (around 100 lines or less) of the module:", bold_prefix="● Hardware Verilog Snippet: ", space_after=1)
-
+    
     mul_code_snippet = """// Module: multiplier.v (Author: Prakhar Mourya, Roll: 250101076)
-`timescale 1ns / 1ps
-`include "opcodes.vh"
-module multiplier (
+    `timescale 1ns / 1ps
+    `include "opcodes.vh"
+    module multiplier (
     input wire clk, reset_n, enable, input wire [2:0] funct3,
     input wire [31:0] operand_a, operand_b, output reg [31:0] result, output wire ready
-);
+    );
     reg sign_a, sign_b;
     always @(*) begin
         case (funct3)
@@ -361,9 +385,9 @@ module multiplier (
             default:     result = prod_66b[63:32];
         endcase
     end assign ready = 1'b1; // DSP48E1 combinational throughput
-endmodule"""
+    endmodule"""
     add_code_block(doc, mul_code_snippet)
-
+    
     p_v2 = add_heading_2(doc, "4. Validation Using Simulation")
     p_v2.paragraph_format.space_before = Pt(0)
     p_v2.paragraph_format.space_after = Pt(2)
@@ -373,21 +397,21 @@ endmodule"""
         bold_prefix="If Testbench was written: ",
         space_after=2
     )
-
+    
     mul_tb_snippet = """// Testbench: tb_multiplier.v (Author: Prakhar Mourya, Roll: 250101076)
-`timescale 1ns / 1ps
-module tb_multiplier;
+    `timescale 1ns / 1ps
+    module tb_multiplier;
     reg clk, reset_n, enable; reg [2:0] funct3;
     reg [31:0] operand_a, operand_b; wire [31:0] result; wire ready;
     integer errors;
-
+    
     multiplier dut (
         .clk(clk), .reset_n(reset_n), .enable(enable),
         .funct3(funct3), .operand_a(operand_a), .operand_b(operand_b),
         .result(result), .ready(ready)
     );
     always #10 clk = ~clk;
-
+    
     initial begin
         clk = 0; reset_n = 0; enable = 0; errors = 0;
         #50 reset_n = 1; enable = 1;
@@ -399,16 +423,16 @@ module tb_multiplier;
         #20; if (errors == 0) $display("[TEST PASSED] Multiplier Coprocessor 100% Verified!");
         $finish;
     end
-endmodule"""
+    endmodule"""
     add_code_block(doc, mul_tb_snippet)
-
+    
     add_body_p(
         doc,
         "10,000 randomized vector pairs (40,000 instructions) executed with zero errors. All corner cases verified against 64-bit software golden models.",
         bold_prefix="● Simulation Verification Results: ",
         space_after=3
     )
-
+    
     add_heading_2(doc, "5. FPGA Demo")
     add_body_p(
         doc,
@@ -416,7 +440,7 @@ endmodule"""
         bold_prefix="Was the functionality checked on FPGA? ",
         space_after=3
     )
-
+    
     add_heading_2(doc, "6. Learnings (2–3 lines)")
     add_body_p(
         doc,
@@ -431,14 +455,33 @@ endmodule"""
         space_after=4
     )
 
+def build_member_3(doc, helpers, with_sec2_header=False):
+    (
+        set_cell_margins, set_cell_bg, set_clean_table_borders,
+        style_row_cant_split, style_header_row, make_callout_box,
+        add_heading_1, add_heading_2, add_heading_3,
+        add_body_p, add_image_box, ASSETS_DIR, add_code_block
+    ) = helpers
+
+    img_vision_bd = os.path.join(ASSETS_DIR, "handdrawn_vision_clean.png")
+    img_core_bd   = os.path.join(ASSETS_DIR, "handdrawn_core_clean.png")
+    img_waveform  = os.path.join(ASSETS_DIR, "handdrawn_timing_clean.png")
+
+    if with_sec2_header:
+        p_sec2 = add_heading_1(doc, "Section 2: Individual Contribution")
+        p_sec2.paragraph_format.space_before = Pt(0)
+        p_sec2.paragraph_format.space_after = Pt(2)
+        p_sec2.paragraph_format.page_break_before = True
+
+    p_m3 = add_heading_2(doc, "Student Details (Member - 3)")
+    p_m3.paragraph_format.space_before = Pt(0)
+    p_m3.paragraph_format.space_after = Pt(2)
+    if not with_sec2_header:
+        p_m3.paragraph_format.page_break_before = True
+
     # =========================================================================
     # MEMBER 3: Rohit Yadav (Roll No: 250101086)
     # =========================================================================
-    p_m3 = add_heading_2(doc, "Student Details (Member - 3)")
-    p_m3.paragraph_format.page_break_before = True
-    p_m3.paragraph_format.space_before = Pt(0)
-    p_m3.paragraph_format.space_after = Pt(2)
-
     make_callout_box(
         doc,
         "Student Profile: Member 3",
@@ -449,7 +492,7 @@ endmodule"""
         bg_color="F8FAFC",
         border_color="003366"
     )
-
+    
     add_body_p(
         doc,
         "Students must be able to explain the code they submit (whether provided or written by them). "
@@ -463,7 +506,7 @@ endmodule"""
         bold_prefix="Select ONE hardware module you implemented and fill the details below: ",
         space_after=2
     )
-
+    
     add_heading_2(doc, "1. Block Diagram")
     add_body_p(
         doc,
@@ -490,7 +533,7 @@ endmodule"""
         "Figure 2.5: Block Diagram of 16-Bit Galois LFSR Stream Cipher Architecture with Zero-Seed Protection.",
         width_inches=3.0
     )
-
+    
     p_t3 = add_heading_2(doc, "2. Timing Diagram")
     p_t3.paragraph_format.space_before = Pt(0)
     p_t3.paragraph_format.space_after = Pt(2)
@@ -508,7 +551,7 @@ endmodule"""
         "Figure 2.6: Timing Diagram of V2X LFSR Seed Loading and Continuous Stream Descrambling.",
         width_inches=2.4
     )
-
+    
     p_d3 = add_heading_2(doc, "3. Design")
     p_d3.paragraph_format.space_before = Pt(2)
     p_d3.paragraph_format.space_after = Pt(2)
@@ -527,17 +570,17 @@ endmodule"""
         space_after=1
     )
     add_body_p(doc, "Share a snippet (around 100 lines or less) of the module:", bold_prefix="● Hardware Verilog Snippet: ", space_after=1)
-
+    
     cipher_code_snippet = """// Module: v2x_cipher.v (Author: Rohit Yadav, Roll: 250101086)
-`timescale 1ns / 1ps
-module v2x_cipher #(parameter [15:0] TAP_MASK = 16'hD400, DEFAULT_SEED = 16'hACE1)(
+    `timescale 1ns / 1ps
+    module v2x_cipher #(parameter [15:0] TAP_MASK = 16'hD400, DEFAULT_SEED = 16'hACE1)(
     input  wire        clk, reset_n, enable, load_seed,
     input  wire [15:0] seed_in, input wire pixel_valid_in, input wire [7:0] cipher_pixel_in,
     output reg         pixel_valid_out, output reg [7:0] plain_pixel_out
-);
+    );
     reg [15:0] lfsr_reg;
     wire [7:0] keystream = lfsr_reg[7:0];
-
+    
     always @(posedge clk) begin
         if (!reset_n) begin
             lfsr_reg <= DEFAULT_SEED; pixel_valid_out <= 1'b0; plain_pixel_out <= 8'h00;
@@ -552,9 +595,9 @@ module v2x_cipher #(parameter [15:0] TAP_MASK = 16'hD400, DEFAULT_SEED = 16'hACE
             pixel_valid_out <= pixel_valid_in;
         end
     end
-endmodule"""
+    endmodule"""
     add_code_block(doc, cipher_code_snippet)
-
+    
     p_v3 = add_heading_2(doc, "4. Validation Using Simulation")
     p_v3.paragraph_format.space_before = Pt(0)
     p_v3.paragraph_format.space_after = Pt(2)
@@ -564,15 +607,15 @@ endmodule"""
         bold_prefix="If Testbench was written: ",
         space_after=2
     )
-
+    
     cipher_tb_snippet = """// Testbench: tb_v2x_cipher.v (Author: Rohit Yadav, Roll: 250101086)
-`timescale 1ns / 1ps
-module tb_v2x_cipher;
+    `timescale 1ns / 1ps
+    module tb_v2x_cipher;
     reg clk, reset_n, enable, load_seed, pixel_valid_in;
     reg [15:0] seed_in; reg [7:0] cipher_pixel_in;
     wire pixel_valid_out; wire [7:0] plain_pixel_out;
     integer errors, i;
-
+    
     v2x_cipher #(.TAP_MASK(16'hD400), .DEFAULT_SEED(16'hACE1)) dut (
         .clk(clk), .reset_n(reset_n), .enable(enable),
         .load_seed(load_seed), .seed_in(seed_in),
@@ -580,7 +623,7 @@ module tb_v2x_cipher;
         .pixel_valid_out(pixel_valid_out), .plain_pixel_out(plain_pixel_out)
     );
     always #10 clk = ~clk;
-
+    
     initial begin
         clk = 0; reset_n = 0; enable = 0; load_seed = 0; errors = 0;
         #50 reset_n = 1; enable = 1;
@@ -592,16 +635,16 @@ module tb_v2x_cipher;
         #100 if (errors == 0) $display("[TEST PASSED] V2X Cipher Verified Symmetric Reversibility 100%!");
         $finish;
     end
-endmodule"""
+    endmodule"""
     add_code_block(doc, cipher_tb_snippet)
-
+    
     add_body_p(
         doc,
         "Validated bit-exact symmetric reversibility (Decrypt(Encrypt(P, Seed), Seed) == P) across 65,536 cycles with 0 bit errors.",
         bold_prefix="● Simulation Verification Results: ",
         space_after=3
     )
-
+    
     add_heading_2(doc, "5. FPGA Demo")
     add_body_p(
         doc,
@@ -609,7 +652,7 @@ endmodule"""
         bold_prefix="Was the functionality checked on FPGA? ",
         space_after=3
     )
-
+    
     add_heading_2(doc, "6. Learnings (2–3 lines)")
     add_body_p(
         doc,
@@ -624,14 +667,33 @@ endmodule"""
         space_after=4
     )
 
+def build_member_4(doc, helpers, with_sec2_header=False):
+    (
+        set_cell_margins, set_cell_bg, set_clean_table_borders,
+        style_row_cant_split, style_header_row, make_callout_box,
+        add_heading_1, add_heading_2, add_heading_3,
+        add_body_p, add_image_box, ASSETS_DIR, add_code_block
+    ) = helpers
+
+    img_vision_bd = os.path.join(ASSETS_DIR, "handdrawn_vision_clean.png")
+    img_core_bd   = os.path.join(ASSETS_DIR, "handdrawn_core_clean.png")
+    img_waveform  = os.path.join(ASSETS_DIR, "handdrawn_timing_clean.png")
+
+    if with_sec2_header:
+        p_sec2 = add_heading_1(doc, "Section 2: Individual Contribution")
+        p_sec2.paragraph_format.space_before = Pt(0)
+        p_sec2.paragraph_format.space_after = Pt(2)
+        p_sec2.paragraph_format.page_break_before = True
+
+    p_m4 = add_heading_2(doc, "Student Details (Member - 4)")
+    p_m4.paragraph_format.space_before = Pt(0)
+    p_m4.paragraph_format.space_after = Pt(2)
+    if not with_sec2_header:
+        p_m4.paragraph_format.page_break_before = True
+
     # =========================================================================
     # MEMBER 4: Sarthak Khot (Roll No: 250101091)
     # =========================================================================
-    p_m4 = add_heading_2(doc, "Student Details (Member - 4)")
-    p_m4.paragraph_format.page_break_before = True
-    p_m4.paragraph_format.space_before = Pt(0)
-    p_m4.paragraph_format.space_after = Pt(2)
-
     make_callout_box(
         doc,
         "Student Profile: Member 4",
@@ -642,7 +704,7 @@ endmodule"""
         bg_color="F8FAFC",
         border_color="003366"
     )
-
+    
     add_body_p(
         doc,
         "Students must be able to explain the code they submit (whether provided or written by them). "
@@ -656,7 +718,7 @@ endmodule"""
         bold_prefix="Select ONE hardware module you implemented and fill the details below: ",
         space_after=2
     )
-
+    
     add_heading_2(doc, "1. Block Diagram")
     add_body_p(
         doc,
@@ -684,7 +746,7 @@ endmodule"""
         "Figure 2.7: Block Diagram of Edge-AI Obstacle Classifier and Autonomous Hardware AEB Interlock Circuit.",
         width_inches=3.0
     )
-
+    
     p_t4 = add_heading_2(doc, "2. Timing Diagram")
     p_t4.paragraph_format.space_before = Pt(0)
     p_t4.paragraph_format.space_after = Pt(2)
@@ -702,7 +764,7 @@ endmodule"""
         "Figure 2.8: Timing Diagram of Edge-AI Geometric Obstacle Detection and 40 ns AEB Trip Latency.",
         width_inches=2.4
     )
-
+    
     p_d4 = add_heading_2(doc, "3. Design")
     p_d4.paragraph_format.space_before = Pt(2)
     p_d4.paragraph_format.space_after = Pt(2)
@@ -721,15 +783,15 @@ endmodule"""
         space_after=1
     )
     add_body_p(doc, "Share a snippet (around 100 lines or less) of the module:", bold_prefix="● Hardware Verilog Snippet: ", space_after=1)
-
+    
     classifier_code_snippet = """// Module: edge_classifier.v (Author: Sarthak Khot, Roll: 250101091)
-`timescale 1ns / 1ps
-module edge_classifier #(parameter FRAME_WIDTH=160, FRAME_HEIGHT=120, MIN_EDGES=24, AEB_Y_ROI=60, AEB_EDGE_THRESHOLD=50)(
+    `timescale 1ns / 1ps
+    module edge_classifier #(parameter FRAME_WIDTH=160, FRAME_HEIGHT=120, MIN_EDGES=24, AEB_Y_ROI=60, AEB_EDGE_THRESHOLD=50)(
     input wire clk, reset_n, enable, pixel_valid_in, input wire [7:0] edge_pixel_in,
     input wire frame_tick, aeb_clear_in,
     output reg [2:0] detected_sign_id, output reg [15:0] confidence, output reg bbox_valid,
     output reg [7:0] bbox_xmin, bbox_ymin, bbox_xmax, bbox_ymax, output reg aeb_trigger
-);
+    );
     reg [7:0] auto_x; reg [6:0] auto_y; reg [15:0] edge_count, aeb_edge_count;
     wire is_edge = pixel_valid_in && (edge_pixel_in >= 8'd128);
     always @(posedge clk or negedge reset_n) begin
@@ -751,9 +813,9 @@ module edge_classifier #(parameter FRAME_WIDTH=160, FRAME_HEIGHT=120, MIN_EDGES=
             end
         end
     end
-endmodule"""
+    endmodule"""
     add_code_block(doc, classifier_code_snippet)
-
+    
     p_v4 = add_heading_2(doc, "4. Validation Using Simulation")
     p_v4.paragraph_format.space_before = Pt(0)
     p_v4.paragraph_format.space_after = Pt(2)
@@ -763,10 +825,10 @@ endmodule"""
         bold_prefix="If Testbench was written: ",
         space_after=2
     )
-
+    
     classifier_tb_snippet = """// Testbench: tb_edge_classifier.v (Author: Sarthak Khot, Roll: 250101091)
-`timescale 1ns / 1ps
-module tb_edge_classifier;
+    `timescale 1ns / 1ps
+    module tb_edge_classifier;
     reg clk, reset_n, enable, pixel_valid_in, frame_tick, aeb_clear_in;
     reg [7:0] edge_pixel_in; wire [2:0] detected_sign_id; wire [15:0] confidence;
     wire bbox_valid, aeb_trigger; wire [7:0] bbox_xmin, bbox_ymin, bbox_xmax, bbox_ymax;
@@ -792,16 +854,16 @@ module tb_edge_classifier;
         #100 if (aeb_trigger) $display("[TEST PASSED] AEB Hardware Trip Asserted in <40 ns!");
         $finish;
     end
-endmodule"""
+    endmodule"""
     add_code_block(doc, classifier_tb_snippet)
-
+    
     add_body_p(
         doc,
         "Synthetic STOP sign pattern (Octagon) correctly triggered aeb_trigger within 2 clock cycles (40 ns) with 100% confidence.",
         bold_prefix="● Simulation Verification Results: ",
         space_after=3
     )
-
+    
     add_heading_2(doc, "5. FPGA Demo")
     add_body_p(
         doc,
@@ -809,7 +871,7 @@ endmodule"""
         bold_prefix="Was the functionality checked on FPGA? ",
         space_after=3
     )
-
+    
     add_heading_2(doc, "6. Learnings (2–3 lines)")
     add_body_p(
         doc,
@@ -824,14 +886,33 @@ endmodule"""
         space_after=4
     )
 
+def build_member_5(doc, helpers, with_sec2_header=False):
+    (
+        set_cell_margins, set_cell_bg, set_clean_table_borders,
+        style_row_cant_split, style_header_row, make_callout_box,
+        add_heading_1, add_heading_2, add_heading_3,
+        add_body_p, add_image_box, ASSETS_DIR, add_code_block
+    ) = helpers
+
+    img_vision_bd = os.path.join(ASSETS_DIR, "handdrawn_vision_clean.png")
+    img_core_bd   = os.path.join(ASSETS_DIR, "handdrawn_core_clean.png")
+    img_waveform  = os.path.join(ASSETS_DIR, "handdrawn_timing_clean.png")
+
+    if with_sec2_header:
+        p_sec2 = add_heading_1(doc, "Section 2: Individual Contribution")
+        p_sec2.paragraph_format.space_before = Pt(0)
+        p_sec2.paragraph_format.space_after = Pt(2)
+        p_sec2.paragraph_format.page_break_before = True
+
+    p_m5 = add_heading_2(doc, "Student Details (Member - 5)")
+    p_m5.paragraph_format.space_before = Pt(0)
+    p_m5.paragraph_format.space_after = Pt(2)
+    if not with_sec2_header:
+        p_m5.paragraph_format.page_break_before = True
+
     # =========================================================================
     # MEMBER 5: Sajan Kumar (Roll No: 250101089)
     # =========================================================================
-    p_m5 = add_heading_2(doc, "Student Details (Member - 5)")
-    p_m5.paragraph_format.page_break_before = True
-    p_m5.paragraph_format.space_before = Pt(0)
-    p_m5.paragraph_format.space_after = Pt(2)
-
     make_callout_box(
         doc,
         "Student Profile: Member 5",
@@ -842,7 +923,7 @@ endmodule"""
         bg_color="F8FAFC",
         border_color="003366"
     )
-
+    
     add_body_p(
         doc,
         "Students must be able to explain the code they submit (whether provided or written by them). "
@@ -856,7 +937,7 @@ endmodule"""
         bold_prefix="Select ONE hardware module you implemented and fill the details below: ",
         space_after=2
     )
-
+    
     add_heading_2(doc, "1. Block Diagram")
     add_body_p(
         doc,
@@ -884,7 +965,7 @@ endmodule"""
         "Figure 2.9: Block Diagram of 34-Cycle Non-Restoring Integer Divider Coprocessor Datapath and Control FSM.",
         width_inches=3.0
     )
-
+    
     p_t5 = add_heading_2(doc, "2. Timing Diagram")
     p_t5.paragraph_format.space_before = Pt(0)
     p_t5.paragraph_format.space_after = Pt(2)
@@ -902,7 +983,7 @@ endmodule"""
         "Figure 2.10: Timing Diagram of Divider 34-Cycle Non-Restoring Convergence and 1-Cycle Bypass.",
         width_inches=2.4
     )
-
+    
     p_d5 = add_heading_2(doc, "3. Design")
     p_d5.paragraph_format.space_before = Pt(2)
     p_d5.paragraph_format.space_after = Pt(2)
@@ -920,15 +1001,15 @@ endmodule"""
         space_after=1
     )
     add_body_p(doc, "Share a snippet (around 100 lines or less) of the module:", bold_prefix="● Hardware Verilog Snippet: ", space_after=1)
-
+    
     div_code_snippet = """// Module: divider.v (Author: Sajan Kumar, Roll: 250101089)
-`timescale 1ns / 1ps
-`include "opcodes.vh"
-module divider (
+    `timescale 1ns / 1ps
+    `include "opcodes.vh"
+    module divider (
     input wire clk, reset_n, start, input wire [2:0] funct3,
     input wire [31:0] dividend_in, divisor_in,
     output reg [31:0] result, output reg busy, done
-);
+    );
     localparam IDLE=5'b00001, STEP=5'b00100, RESTORE=5'b01000, DONE_ST=5'b10000;
     reg [4:0] state, count; reg [64:0] shift_reg; reg [31:0] divisor_reg; reg neg_q, neg_r;
     wire is_zero = (divisor_in == 32'd0), is_ovf = (dividend_in == 32'h8000_0000 && divisor_in == 32'hFFFF_FFFF);
@@ -955,9 +1036,9 @@ module divider (
             end
         endcase
     end
-endmodule"""
+    endmodule"""
     add_code_block(doc, div_code_snippet)
-
+    
     p_v5 = add_heading_2(doc, "4. Validation Using Simulation")
     p_v5.paragraph_format.space_before = Pt(0)
     p_v5.paragraph_format.space_after = Pt(2)
@@ -967,23 +1048,23 @@ endmodule"""
         bold_prefix="If Testbench was written: ",
         space_after=2
     )
-
+    
     div_tb_snippet = """// Testbench: tb_divider.v (Author: Sajan Kumar, Roll: 250101089)
-`timescale 1ns / 1ps
-`include "opcodes.vh"
-
-module tb_divider;
+    `timescale 1ns / 1ps
+    `include "opcodes.vh"
+    
+    module tb_divider;
     reg clk, reset_n, start; reg [2:0] funct3;
     reg [31:0] dividend_in, divisor_in; wire [31:0] result; wire busy, done;
     integer errors;
-
+    
     divider dut (
         .clk(clk), .reset_n(reset_n), .start(start),
         .funct3(funct3), .dividend_in(dividend_in), .divisor_in(divisor_in),
         .result(result), .busy(busy), .done(done)
     );
     always #10 clk = ~clk;
-
+    
     initial begin
         clk = 0; reset_n = 0; start = 0; errors = 0;
         #50 reset_n = 1;
@@ -997,16 +1078,16 @@ module tb_divider;
         #100 if (errors == 0) $display("[TEST PASSED] Divider M-Extension 100% Verified!");
         $finish;
     end
-endmodule"""
+    endmodule"""
     add_code_block(doc, div_tb_snippet)
-
+    
     add_body_p(
         doc,
         "2,000 randomized vectors executed with zero errors. 1-cycle bypass for div-by-zero verified.",
         bold_prefix="● Simulation Verification Results: ",
         space_after=3
     )
-
+    
     add_heading_2(doc, "5. FPGA Demo")
     add_body_p(
         doc,
@@ -1014,7 +1095,7 @@ endmodule"""
         bold_prefix="Was the functionality checked on FPGA? ",
         space_after=3
     )
-
+    
     add_heading_2(doc, "6. Learnings (2–3 lines)")
     add_body_p(
         doc,
@@ -1028,5 +1109,39 @@ endmodule"""
         bold_prefix="One insight: ",
         space_after=4
     )
-
+    
     print("[SUCCESS] Section 2 complete.")
+
+
+MEMBER_BUILDERS = {
+    1: build_member_1,
+    2: build_member_2,
+    3: build_member_3,
+    4: build_member_4,
+    5: build_member_5,
+}
+
+MEMBER_INFO = {
+    1: ("Rishabh Thakur", "250101084", "conv2d_engine.v", "Hardware Conv2D Spatial Filtering Engine"),
+    2: ("Prakhar Mourya", "250101076", "multiplier.v", "Single-Cycle 64-Bit DSP48E1 Multiplier Coprocessor"),
+    3: ("Rohit Yadav", "250101086", "v2x_cipher.v", "16-Bit Galois LFSR V2X Cryptographic Stream Cipher"),
+    4: ("Sarthak Khot", "250101091", "edge_classifier.v", "Edge-AI Geometric Obstacle Classifier & AEB Circuit"),
+    5: ("Sajan Kumar", "250101089", "divider.v", "34-Cycle Non-Restoring Integer Divider Coprocessor")
+}
+
+def build_section_2(doc, helpers):
+    build_member_1(doc, helpers, with_sec2_header=True)
+    build_member_2(doc, helpers, with_sec2_header=False)
+    build_member_3(doc, helpers, with_sec2_header=False)
+    build_member_4(doc, helpers, with_sec2_header=False)
+    build_member_5(doc, helpers, with_sec2_header=False)
+    print("[SUCCESS] Section 2 complete (All 5 Members).")
+
+def build_individual_member(doc, helpers, member_idx):
+    builder = MEMBER_BUILDERS.get(member_idx)
+    if builder:
+        builder(doc, helpers, with_sec2_header=True)
+        name, roll, _, _ = MEMBER_INFO[member_idx]
+        print(f"[SUCCESS] Section 2 complete for {name} ({roll}).")
+    else:
+        raise ValueError(f"Invalid member index: {member_idx}")
