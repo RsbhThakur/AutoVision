@@ -53,9 +53,9 @@ def build_section_1(doc, helpers):
         "Team Members (Name + Roll No):\n"
         "  1. Rishabh Thakur (Roll No: 250101084) — Lead Hardware & System Architect (rishabh12in2019@gmail.com)\n"
         "  2. Prakhar Mourya (Roll No: 250101076) — Processor Core & Arithmetic Hardware Engineer (m.prakhar@iitg.ac.in)\n"
-        "  3. Rohit Yadav (Roll No: 250101086) — SoC Interconnect, Peripherals & Physical Implementation Engineer (rohity1086@iitg.ac.in)\n"
-        "  4. Sarthak Khot (Roll No: 250101091) — Vision Accelerator & Video Subsystem Architect (s.khot@iitg.ac.in)\n"
-        "  5. Sajan Kumar (Roll No: 250101089) — System Verification, Timing Analysis & Hardware Specifications Engineer (sajan.kumar@iitg.ac.in)",
+        "  3. Rohit Yadav (Roll No: 250101086) — Edge-AI & Vision Systems Architect (rohity1086@iitg.ac.in)\n"
+        "  4. Sarthak Khot (Roll No: 250101091) — SoC Interconnect, Peripherals & Physical Implementation Engineer (s.khot@iitg.ac.in)\n"
+        "  5. Sajan Kumar (Roll No: 250101089) — Core Microarchitecture & Verification Engineer (sajan.kumar@iitg.ac.in)",
         bg_color="F8FAFC",
         border_color="003366"
     )
@@ -669,13 +669,13 @@ def build_section_1(doc, helpers):
     gantt_activities = [
         ("1. ISA Spec & Base RV32I Datapath", "Prakhar Mourya", 1, 12),
         ("2. Single-Cycle 64-Bit DSP Multiplier", "Prakhar Mourya", 10, 14),
-        ("3. Multi-Cycle Non-Restoring Divider FSM", "Rishabh Thakur", 11, 15),
-        ("4. Conv2D Line Buffers & 9-MAC Engine", "Sarthak Khot", 13, 17),
-        ("5. 19.2 KB Video Frame Buffer & VGA Mux", "Sarthak Khot", 15, 19),
+        ("3. Multi-Cycle Non-Restoring Divider FSM", "Sajan Kumar", 11, 15),
+        ("4. Conv2D Line Buffers & 9-MAC Engine", "Rishabh Thakur", 13, 17),
+        ("5. 19.2 KB Video Frame Buffer & VGA Mux", "Rohit Yadav", 15, 19),
         ("6. Edge-AI Classifier & Hardware AEB Circuit", "Rohit Yadav", 18, 20),
-        ("7. 16-Bit Galois LFSR V2X Stream Cipher", "Sajan Kumar", 19, 21),
-        ("8. 32-Bit MMIO Crossbar & 115200 UART", "Rohit Yadav", 19, 22),
-        ("9. 7-Segment HUD & Actuator Drivers", "Rohit Yadav", 20, 22),
+        ("7. 16-Bit Galois LFSR V2X Stream Cipher", "Sarthak Khot", 19, 21),
+        ("8. 32-Bit MMIO Crossbar & 115200 UART", "Sarthak Khot", 19, 22),
+        ("9. 7-Segment HUD & Actuator Drivers", "Sarthak Khot", 20, 22),
         ("10. Embedded ADAS Firmware & Host Demo", "Rishabh Thakur", 21, 25)
     ]
 
@@ -780,12 +780,12 @@ def build_section_1(doc, helpers):
     )
 
     table_6_data = [
-        ("Multi-cycle divider stalling core during critical perception loops", "Resolved", "High", "Rishabh Thakur", "Implemented a 1-cycle combinational bypass for division-by-zero and signed overflow, and isolated divider stalls using 34-cycle hazard unit interlocks."),
-        ("Conv2D line buffer streaming latency & boundary artifacts", "Resolved", "High", "Sarthak Khot", "Implemented 320B circular dual line buffer with valid pixel window counter and edge zero-padding clamps, sustaining 1 px/cyc at 50 MHz."),
-        ("50 MHz physical timing closure on Artix-7 fabric", "Resolved", "High", "Rohit Yadav", "Pipelined 9-MAC spatial accumulator adder trees with single-cycle registers, closing timing with +2.69 ns positive slack."),
-        ("V2X Galois LFSR stream cipher locking up in all-zero state", "Resolved", "Medium", "Sajan Kumar", "Added hardware zero-seed detection circuit in v2x_cipher.v that automatically reloads non-zero default seed (0xACE1) upon encountering invalid seed inputs."),
-        ("UART telemetry packet noise & desynchronization", "Resolved", "Medium", "Rishabh Thakur", "Engineered 15-byte framed protocol with 0xAA 0x55 sync header, ring-buffer sliding window, and 8-bit XOR checksum achieving 0.00% frame error rate."),
-        ("Obstacle bounding box coordinate misalignment on host HUD", "Resolved", "Medium", "Rishabh & Sajan", "Derived perspective geometry engine linking sign scale to roadside post position, ensuring pixel-accurate HUD box tracking.")
+        ("Multi-cycle divider stalling core during critical perception loops", "Resolved", "High", "Sajan Kumar", "Implemented a 1-cycle combinational bypass for division-by-zero and signed overflow, and isolated divider stalls using 34-cycle hazard unit interlocks."),
+        ("Conv2D line buffer streaming latency & boundary artifacts", "Resolved", "High", "Rishabh Thakur", "Implemented 320B circular dual line buffer with valid pixel window counter and edge zero-padding clamps, sustaining 1 px/cyc at 50 MHz."),
+        ("Edge-AI classifier missing bounding box boundaries under high-speed approach", "Resolved", "High", "Rohit Yadav", "Introduced a hardware spatial moment accumulator with hardwired coordinate thresholds, evaluating obstacle proximity within 2 clock cycles (40 ns)."),
+        ("50 MHz physical timing closure on Artix-7 fabric", "Resolved", "High", "Sarthak Khot", "Pipelined 9-MAC spatial accumulator adder trees with single-cycle registers, closing timing with +2.69 ns positive slack."),
+        ("V2X Galois LFSR stream cipher locking up in all-zero state", "Resolved", "Medium", "Sarthak Khot", "Added hardware zero-seed detection circuit in v2x_cipher.v that automatically reloads non-zero default seed (0xACE1) upon encountering invalid seed inputs."),
+        ("UART telemetry packet noise & desynchronization", "Resolved", "Medium", "Rishabh Thakur", "Engineered 15-byte framed protocol with 0xAA 0x55 sync header, ring-buffer sliding window, and 8-bit XOR checksum achieving 0.00% frame error rate.")
     ]
 
     t6 = doc.add_table(rows=len(table_6_data) + 1, cols=5)
@@ -841,21 +841,21 @@ def build_section_1(doc, helpers):
     )
 
     table_7_data = [
-        ("Rishabh Thakur (250101084)", "1. Multi-cycle non-restoring divider unit (divider.v), hazard stall unit, & RV32M testbenches", "Done"),
-        ("Rishabh Thakur (250101084)", "2. Python golden reference verification models (Divider FSM & Conv2D OpenCV match MSE: 0.0000)", "Done"),
+        ("Rishabh Thakur (250101084)", "1. Parallel 9-MAC Conv2D spatial filtering accelerator (conv2d_engine.v) & dual circular line buffers", "Done"),
+        ("Rishabh Thakur (250101084)", "2. Python golden reference verification models (Conv2D OpenCV match MSE: 0.0000 & Divider FSM)", "Done"),
         ("Rishabh Thakur (250101084)", "3. Embedded bare-metal C/ASM ADAS perception firmware runtime & 15-byte UART protocol", "Done"),
-        ("Rishabh Thakur (250101084)", "4. Live OpenCV cockpit perception dashboard, HUD bounding box engine & Nexys A7 FPGA tests", "Done"),
+        ("Rishabh Thakur (250101084)", "4. Live OpenCV cockpit perception dashboard, HUD bounding box engine & Nexys A7 FPGA hardware bring-up", "Done"),
         ("Prakhar Mourya (250101076)", "1. 3-stage pipelined RV32I base integer datapath, instruction decoder, & ALU control", "Done"),
         ("Prakhar Mourya (250101076)", "2. Single-cycle 64-bit DSP48E1 array multiplier coprocessor (multiplier.v)", "Done"),
         ("Prakhar Mourya (250101076)", "3. Multiplier 10,000-vector randomized stress testbench & ISA compliance suite", "Done"),
         ("Rohit Yadav (250101086)", "1. Edge-AI geometric obstacle classifier & 40 ns hardware AEB trip circuit (edge_classifier.v)", "Done"),
-        ("Rohit Yadav (250101086)", "2. 32-bit MMIO crossbar interconnect router & 115200-baud UART transceiver", "Done"),
-        ("Rohit Yadav (250101086)", "3. Multiplexed 8-digit 7-segment digital speedometer HUD & PWM RGB brake actuator driver", "Done"),
-        ("Rohit Yadav (250101086)", "4. Top-level SoC hardware integration, Nexys A7 pin constraints (XDC), & 50 MHz timing closure", "Done"),
-        ("Sarthak Khot (250101091)", "1. Dual circular line buffers (320B FIFO) & parallel 9-MAC Conv2D spatial convolver (conv2d_engine.v)", "Done"),
-        ("Sarthak Khot (250101091)", "2. 19.2 KB video frame BRAM & 640x480 @ 60Hz split-screen VGA compositor", "Done"),
-        ("Sarthak Khot (250101091)", "3. Multi-scenario video streaming benchmark suite & OpenCV reference golden models", "Done"),
-        ("Sajan Kumar (250101089)", "1. 16-bit Galois LFSR V2X cryptographic stream cipher descrambler core (v2x_cipher.v)", "Done"),
+        ("Rohit Yadav (250101086)", "2. 19.2 KB dual-port asynchronous video frame BRAM & 640x480 @ 60Hz split-screen VGA compositor", "Done"),
+        ("Rohit Yadav (250101086)", "3. Multi-scenario video streaming benchmark suite & real-time VGA split-screen display", "Done"),
+        ("Sarthak Khot (250101091)", "1. 16-bit Galois LFSR V2X cryptographic stream cipher descrambler core (v2x_cipher.v)", "Done"),
+        ("Sarthak Khot (250101091)", "2. 32-bit MMIO crossbar interconnect router & 115200-baud UART transceiver", "Done"),
+        ("Sarthak Khot (250101091)", "3. Multiplexed 8-digit 7-segment digital speedometer HUD & PWM RGB brake actuator driver", "Done"),
+        ("Sarthak Khot (250101091)", "4. Top-level SoC hardware integration, Nexys A7 pin constraints (XDC), & 50 MHz timing closure", "Done"),
+        ("Sajan Kumar (250101089)", "1. 34-cycle non-restoring integer divider coprocessor with 1-cycle corner bypass (divider.v)", "Done"),
         ("Sajan Kumar (250101089)", "2. Core datapath specifications, non-restoring division state transitions & Conv2D latency derivations", "Done"),
         ("Sajan Kumar (250101089)", "3. MMIO memory map ranges, UART divisor math, hardware bring-up checklist & course dossier", "Done")
     ]
@@ -916,9 +916,9 @@ def build_section_1(doc, helpers):
     table_8_data = [
         ("Rishabh Thakur (Lead Hardware & System Architect)", "55"),
         ("Prakhar Mourya (Processor Core & Arithmetic Hardware Engineer)", "26"),
-        ("Rohit Yadav (SoC Interconnect, Peripherals & Physical Implementation Engineer)", "25"),
-        ("Sarthak Khot (Vision Accelerator & Video Subsystem Architect)", "24"),
-        ("Sajan Kumar (System Verification, Timing Analysis & Hardware Specifications Engineer)", "22"),
+        ("Rohit Yadav (Edge-AI & Vision Systems Architect)", "25"),
+        ("Sarthak Khot (SoC Interconnect, Peripherals & Physical Implementation Engineer)", "24"),
+        ("Sajan Kumar (Core Microarchitecture & Verification Engineer)", "22"),
         ("Total Group Commits", "152")
     ]
 
