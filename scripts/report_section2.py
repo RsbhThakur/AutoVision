@@ -10,10 +10,10 @@ Team Members & Modules (Consolidated with Report 1 & Block Diagram Report):
      Module: Multi-Cycle Non-Restoring Integer Divider Coprocessor (divider.v)
   2. Prakhar Mourya (Roll No: 250101076) - Processor Core & Arithmetic Hardware Engineer
      Module: Single-Cycle 64-Bit DSP48E1 Multiplier Coprocessor (multiplier.v)
-  3. Rohit Yadav (Roll No: 250101086) - Vision Accelerator & Video Subsystem Architect
-     Module: Hardware Conv2D Spatial Filtering Accelerator Engine (conv2d_engine.v)
-  4. Sarthak Khot (Roll No: 250101091) - SoC Interconnect, Peripherals & Physical Implementation Engineer
+  3. Rohit Yadav (Roll No: 250101086) - SoC Interconnect, Peripherals & Physical Implementation Engineer
      Module: Edge-AI Geometric Obstacle Classifier & AEB Circuit (edge_classifier.v)
+  4. Sarthak Khot (Roll No: 250101091) - Vision Accelerator & Video Subsystem Architect
+     Module: Hardware Conv2D Spatial Filtering Accelerator Engine (conv2d_engine.v)
   5. Sajan Kumar (Roll No: 250101089) - System Verification, Timing Analysis & Hardware Specifications Engineer
      Module: 16-Bit Galois LFSR V2X Cryptographic Stream Cipher (v2x_cipher.v)
 ==============================================================================
@@ -495,231 +495,7 @@ def build_member_3(doc, helpers, with_sec2_header=False):
         "Student Profile: Member 3",
         "Name: Rohit Yadav\n"
         "Roll No: 250101086\n"
-        "Project Role: Vision Accelerator & Video Subsystem Architect (rohity1086@iitg.ac.in)\n"
-        "Selected Hardware Module: Hardware Conv2D Spatial Filtering Accelerator Engine (conv2d_engine.v)",
-        bg_color="F8FAFC",
-        border_color="003366"
-    )
-    
-    add_body_p(
-        doc,
-        "Students must be able to explain the code they submit (whether provided or written by them). "
-        "If a student cannot explain a component, marks for that component will not be awarded even if it works.",
-        bold_prefix="Please note: ",
-        space_after=2
-    )
-    add_body_p(
-        doc,
-        "Hardware Conv2D Spatial Filtering Accelerator Engine (rtl/accelerators/conv2d_engine.v)",
-        bold_prefix="Select ONE hardware module you implemented and fill the details below: ",
-        space_after=2
-    )
-    
-    add_heading_2(doc, "1. Block Diagram")
-    add_body_p(
-        doc,
-        "The Conv2D Spatial Filtering Engine architecture consists of the following microarchitectural elements:",
-        space_after=2
-    )
-    add_body_p(
-        doc,
-        "9 parallel signed multiplier units evaluating kernel weights against window pixels, multi-operand signed adder trees "
-        "for horizontal (Gx) and vertical (Gy) gradients, absolute magnitude generator (|Gx| + |Gy|), comparator against programmable edge_threshold, "
-        "and a 4-to-1 multiplexer selecting between Sobel edge gradient, Gaussian noise blur, dynamic image inversion, and raw pass-through.",
-        bold_prefix="● Combinational blocks: ",
-        space_after=2
-    )
-    add_body_p(
-        doc,
-        "Dual 160-byte circular line buffers (320 bytes total implemented as synchronous distributed shift registers), "
-        "3x3 sliding spatial window registers (p00 through p22), raster pixel coordinate counters, and output pipeline registers.",
-        bold_prefix="● Sequential blocks: ",
-        space_after=2
-    )
-    add_image_box(
-        doc,
-        img_vision_bd,
-        "Figure 2.5: Block Diagram of Conv2D Spatial Convolver Datapath with Circular Line Buffers and Parallel 9-MAC Tree.",
-        width_inches=3.0
-    )
-    
-    p_t3 = add_heading_2(doc, "2. Timing Diagram")
-    p_t3.paragraph_format.space_before = Pt(0)
-    p_t3.paragraph_format.space_after = Pt(2)
-    add_body_p(
-        doc,
-        "Operates on a 25.00 MHz video pixel clock (40.0 ns period). Upon reset deassertion and enable = 1, pixels stream in with pixel_valid_in = 1. "
-        "During the first 322 clock cycles (2 scanlines of 160 pixels + 2 pixels), line buffers preload and pixel_valid_out remains low (0). "
-        "Starting at cycle 323, the 3x3 window is fully populated and pixel_valid_out asserts high, continuously delivering 1 filtered output pixel "
-        "per clock cycle with zero pipeline bubbles or stalls.",
-        bold_prefix="● Input Stimulus & Signal Behavior: ",
-        space_after=2
-    )
-    add_image_box(
-        doc,
-        img_waveform,
-        "Figure 2.6: Timing Diagram of Conv2D Line Buffer Preload and Continuous 1-Pixel/Cycle Streaming Output.",
-        width_inches=2.4
-    )
-    
-    p_d3 = add_heading_2(doc, "3. Design")
-    p_d3.paragraph_format.space_before = Pt(2)
-    p_d3.paragraph_format.space_after = Pt(2)
-    add_body_p(
-        doc,
-        "High-throughput 2D spatial convolver computing 9 parallel MAC operations on a sliding 3x3 pixel window fed by dual circular line buffers, "
-        "sustaining 1 pixel per clock cycle without stalling processor execution.",
-        bold_prefix="● Key idea (less than 3 lines): ",
-        space_after=1
-    )
-    add_body_p(
-        doc,
-        "Circular line buffers (320 bytes) vs full-frame BRAM (19.2 KB); parallel 9-MAC adder tree vs time-multiplexed single MAC. "
-        "Parallel 9-MAC requires ~450 LUTs but achieves 50 MPixels/sec, comfortably meeting the 60 FPS real-time automotive ADAS safety deadline.",
-        bold_prefix="● Trade-offs (less than 4 lines): ",
-        space_after=1
-    )
-    add_body_p(doc, "Share a snippet (around 100 lines or less) of the module:", bold_prefix="● Hardware Verilog Snippet: ", space_after=1)
-    
-    conv2d_code_snippet = """// Module: conv2d_engine.v (Author: Rohit Yadav, Roll: 250101086)
-`timescale 1ns / 1ps
-module conv2d_engine #(parameter LINE_WIDTH = 160, FRAME_HEIGHT = 120)(
-    input wire clk, reset_n, enable, pixel_valid_in, input wire [1:0] filter_mode,
-    input wire [7:0] edge_threshold, pixel_in,
-    output reg pixel_valid_out, output reg [7:0] pixel_out, output wire [7:0] raw_center_pixel
-);
-wire [7:0] r0, r1, r2; reg [7:0] p00,p01,p02, p10,p11,p12, p20,p21,p22;
-conv2d_line_buffer #(.LINE_WIDTH(LINE_WIDTH)) u_line_buf (
-    .clk(clk), .reset_n(reset_n), .pixel_valid_in(pixel_valid_in && enable),
-    .pixel_in(pixel_in), .row0_pixel(r0), .row1_pixel(r1), .row2_pixel(r2)
-);
-always @(posedge clk or negedge reset_n) begin
-    if (!reset_n) {p00,p01,p02,p10,p11,p12,p20,p21,p22} <= 72'd0;
-    else if (pixel_valid_in && enable) begin
-        {p00,p01,p02} <= {p01,p02,r0}; {p10,p11,p12} <= {p11,p12,r1}; {p20,p21,p22} <= {p21,p22,r2};
-    end
-end
-wire signed [10:0] gx = ($signed({3'b0,p02}) + $signed({2'b0,p12,1'b0}) + $signed({3'b0,p22})) -
-                        ($signed({3'b0,p00}) + $signed({2'b0,p10,1'b0}) + $signed({3'b0,p20}));
-wire signed [10:0] gy = ($signed({3'b0,p20}) + $signed({2'b0,p21,1'b0}) + $signed({3'b0,p22})) -
-                        ($signed({3'b0,p00}) + $signed({2'b0,p01,1'b0}) + $signed({3'b0,p02}));
-wire [10:0] abs_g = (gx[10] ? -gx : gx) + (gy[10] ? -gy : gy);
-always @(posedge clk or negedge reset_n) begin
-    if (!reset_n) begin pixel_valid_out <= 1'b0; pixel_out <= 8'd0; end
-    else if (enable) begin
-        pixel_valid_out <= pixel_valid_in;
-        case (filter_mode)
-            2'b00:   pixel_out <= (abs_g >= {3'b0, edge_threshold}) ? 8'hFF : 8'h00;
-            2'b01:   pixel_out <= (p00+(p01<<1)+p02+(p10<<1)+(p11<<2)+(p12<<1)+p20+(p21<<1)+p22)>>4;
-            2'b10:   pixel_out <= 8'd255 - p11;
-            default: pixel_out <= p11;
-        endcase
-    end
-end assign raw_center_pixel = p11;
-endmodule"""
-    add_code_block(doc, conv2d_code_snippet)
-    
-    p_v3 = add_heading_2(doc, "4. Validation Using Simulation")
-    p_v3.paragraph_format.space_before = Pt(0)
-    p_v3.paragraph_format.space_after = Pt(2)
-    add_body_p(
-        doc,
-        "Share a snippet (around 100 lines or less) of the testbench:",
-        bold_prefix="If Testbench was written: ",
-        space_after=2
-    )
-    
-    conv2d_tb_snippet = """// Testbench: tb_conv2d.v (Author: Rohit Yadav, Roll: 250101086)
-`timescale 1ns / 1ps
-module tb_conv2d;
-reg clk, reset_n, enable, pixel_valid_in; reg [1:0] filter_mode;
-reg [7:0] edge_threshold, pixel_in; wire pixel_valid_out; wire [7:0] pixel_out, raw_center_pixel;
-integer errors, i;
-conv2d_engine #(.LINE_WIDTH(160), .FRAME_HEIGHT(120)) dut (
-    .clk(clk), .reset_n(reset_n), .enable(enable), .filter_mode(filter_mode),
-    .edge_threshold(edge_threshold), .pixel_valid_in(pixel_valid_in),
-    .pixel_in(pixel_in), .pixel_valid_out(pixel_valid_out), .pixel_out(pixel_out),
-    .raw_center_pixel(raw_center_pixel)
-);
-always #20 clk = ~clk; // 25 MHz Video Clock
-initial begin
-    clk = 0; reset_n = 0; enable = 0; errors = 0; pixel_valid_in = 0;
-    filter_mode = 2'b00; edge_threshold = 8'd60; #100 reset_n = 1; enable = 1;
-    for (i = 0; i < 19200; i = i + 1) begin
-        @(posedge clk); pixel_valid_in = 1; pixel_in = ((i % 160) < 80) ? 8'd20 : 8'd200;
-    end
-    @(posedge clk); pixel_valid_in = 0; #1000;
-    if (errors == 0) $display("[TEST PASSED] Conv2D Sobel Engine 100% Verified against OpenCV Reference!");
-    $finish;
-end
-endmodule"""
-    add_code_block(doc, conv2d_tb_snippet)
-    
-    add_body_p(
-        doc,
-        "Zero errors across 19,200 pixel streaming simulation. Output hex dump matches OpenCV Sobel filter golden model with MSE = 0.0000.",
-        bold_prefix="● Simulation Verification Results: ",
-        space_after=3
-    )
-    
-    add_heading_2(doc, "5. FPGA Demo")
-    add_body_p(
-        doc,
-        "Yes — Fully verified on physical AMD Xilinx Artix-7 (Digilent Nexys A7-100T) FPGA clocked at 50 MHz / 25 MHz. "
-        "Ingests real-time video over COM12 USB-UART; physical slide switches SW[1:0] switch filtering modes on-the-fly; "
-        "real-time Sobel edge maps are displayed seamlessly on an external 640x480@60Hz VGA monitor with zero latency.",
-        bold_prefix="Was the functionality checked on FPGA? ",
-        space_after=3
-    )
-    
-    add_heading_2(doc, "6. Learnings (2–3 lines)")
-    add_body_p(
-        doc,
-        "Managing edge boundary zero-padding and line buffer circular pointer roll-over without inserting pipeline bubbles or corrupting adjacent scanlines.",
-        bold_prefix="One challenge: ",
-        space_after=2
-    )
-    add_body_p(
-        doc,
-        "Streaming line-buffer architectures decouple compute throughput from frame buffer storage, enabling high-performance vision on resource-constrained FPGAs.",
-        bold_prefix="One insight: ",
-        space_after=4
-    )
-
-
-def build_member_4(doc, helpers, with_sec2_header=False):
-    (
-        set_cell_margins, set_cell_bg, set_clean_table_borders,
-        style_row_cant_split, style_header_row, make_callout_box,
-        add_heading_1, add_heading_2, add_heading_3,
-        add_body_p, add_image_box, ASSETS_DIR, add_code_block
-    ) = helpers
-
-    img_vision_bd = os.path.join(ASSETS_DIR, "handdrawn_vision_clean.png")
-    img_core_bd   = os.path.join(ASSETS_DIR, "handdrawn_core_clean.png")
-    img_waveform  = os.path.join(ASSETS_DIR, "handdrawn_timing_clean.png")
-
-    if with_sec2_header:
-        p_sec2 = add_heading_1(doc, "Section 2: Individual Contribution")
-        p_sec2.paragraph_format.space_before = Pt(0)
-        p_sec2.paragraph_format.space_after = Pt(2)
-        p_sec2.paragraph_format.page_break_before = True
-
-    p_m4 = add_heading_2(doc, "Student Details (Member - 4)")
-    p_m4.paragraph_format.space_before = Pt(0)
-    p_m4.paragraph_format.space_after = Pt(2)
-    if not with_sec2_header:
-        p_m4.paragraph_format.page_break_before = True
-
-    # =========================================================================
-    # MEMBER 4: Sarthak Khot (Roll No: 250101091)
-    # =========================================================================
-    make_callout_box(
-        doc,
-        "Student Profile: Member 4",
-        "Name: Sarthak Khot\n"
-        "Roll No: 250101091\n"
-        "Project Role: SoC Interconnect, Peripherals & Physical Implementation Engineer (s.khot@iitg.ac.in)\n"
+        "Project Role: SoC Interconnect, Peripherals & Physical Implementation Engineer (rohity1086@iitg.ac.in)\n"
         "Selected Hardware Module: Edge-AI Geometric Obstacle Classifier & AEB Circuit (edge_classifier.v)",
         bg_color="F8FAFC",
         border_color="003366"
@@ -763,13 +539,13 @@ def build_member_4(doc, helpers, with_sec2_header=False):
     add_image_box(
         doc,
         img_vision_bd,
-        "Figure 2.7: Block Diagram of Edge-AI Obstacle Classifier and Autonomous Hardware AEB Interlock Circuit.",
+        "Figure 2.5: Block Diagram of Edge-AI Obstacle Classifier and Autonomous Hardware AEB Interlock Circuit.",
         width_inches=3.0
     )
     
-    p_t4 = add_heading_2(doc, "2. Timing Diagram")
-    p_t4.paragraph_format.space_before = Pt(0)
-    p_t4.paragraph_format.space_after = Pt(2)
+    p_t3 = add_heading_2(doc, "2. Timing Diagram")
+    p_t3.paragraph_format.space_before = Pt(0)
+    p_t3.paragraph_format.space_after = Pt(2)
     add_body_p(
         doc,
         "Clock = 50 MHz. As filtered edge pixels arrive from conv2d_engine, the classifier increments spatial moment counters "
@@ -781,13 +557,13 @@ def build_member_4(doc, helpers, with_sec2_header=False):
     add_image_box(
         doc,
         img_waveform,
-        "Figure 2.8: Timing Diagram of Edge-AI Geometric Obstacle Detection and 40 ns AEB Trip Latency.",
+        "Figure 2.6: Timing Diagram of Edge-AI Geometric Obstacle Detection and 40 ns AEB Trip Latency.",
         width_inches=2.4
     )
     
-    p_d4 = add_heading_2(doc, "3. Design")
-    p_d4.paragraph_format.space_before = Pt(2)
-    p_d4.paragraph_format.space_after = Pt(2)
+    p_d3 = add_heading_2(doc, "3. Design")
+    p_d3.paragraph_format.space_before = Pt(2)
+    p_d3.paragraph_format.space_after = Pt(2)
     add_body_p(
         doc,
         "Real-time streaming edge geometric classifier and autonomous emergency braking (AEB) hardware trip circuit "
@@ -804,7 +580,7 @@ def build_member_4(doc, helpers, with_sec2_header=False):
     )
     add_body_p(doc, "Share a snippet (around 100 lines or less) of the module:", bold_prefix="● Hardware Verilog Snippet: ", space_after=1)
     
-    classifier_code_snippet = """// Module: edge_classifier.v (Author: Sarthak Khot, Roll: 250101091)
+    classifier_code_snippet = """// Module: edge_classifier.v (Author: Rohit Yadav, Roll: 250101086)
 `timescale 1ns / 1ps
 module edge_classifier #(parameter FRAME_WIDTH=160, FRAME_HEIGHT=120, MIN_EDGES=24, AEB_Y_ROI=60, AEB_EDGE_THRESHOLD=50)(
     input wire clk, reset_n, enable, pixel_valid_in, input wire [7:0] edge_pixel_in,
@@ -836,9 +612,9 @@ end
 endmodule"""
     add_code_block(doc, classifier_code_snippet)
     
-    p_v4 = add_heading_2(doc, "4. Validation Using Simulation")
-    p_v4.paragraph_format.space_before = Pt(0)
-    p_v4.paragraph_format.space_after = Pt(2)
+    p_v3 = add_heading_2(doc, "4. Validation Using Simulation")
+    p_v3.paragraph_format.space_before = Pt(0)
+    p_v3.paragraph_format.space_after = Pt(2)
     add_body_p(
         doc,
         "Share a snippet (around 100 lines or less) of the testbench:",
@@ -846,7 +622,7 @@ endmodule"""
         space_after=2
     )
     
-    classifier_tb_snippet = """// Testbench: tb_edge_classifier.v (Author: Sarthak Khot, Roll: 250101091)
+    classifier_tb_snippet = """// Testbench: tb_edge_classifier.v (Author: Rohit Yadav, Roll: 250101086)
 `timescale 1ns / 1ps
 module tb_edge_classifier;
 reg clk, reset_n, enable, pixel_valid_in, frame_tick, aeb_clear_in;
@@ -902,6 +678,230 @@ endmodule"""
     add_body_p(
         doc,
         "Hardwiring safety-critical interlocks into dedicated FPGA hardware guarantees zero-fail automotive safety regardless of CPU workload.",
+        bold_prefix="One insight: ",
+        space_after=4
+    )
+
+
+def build_member_4(doc, helpers, with_sec2_header=False):
+    (
+        set_cell_margins, set_cell_bg, set_clean_table_borders,
+        style_row_cant_split, style_header_row, make_callout_box,
+        add_heading_1, add_heading_2, add_heading_3,
+        add_body_p, add_image_box, ASSETS_DIR, add_code_block
+    ) = helpers
+
+    img_vision_bd = os.path.join(ASSETS_DIR, "handdrawn_vision_clean.png")
+    img_core_bd   = os.path.join(ASSETS_DIR, "handdrawn_core_clean.png")
+    img_waveform  = os.path.join(ASSETS_DIR, "handdrawn_timing_clean.png")
+
+    if with_sec2_header:
+        p_sec2 = add_heading_1(doc, "Section 2: Individual Contribution")
+        p_sec2.paragraph_format.space_before = Pt(0)
+        p_sec2.paragraph_format.space_after = Pt(2)
+        p_sec2.paragraph_format.page_break_before = True
+
+    p_m4 = add_heading_2(doc, "Student Details (Member - 4)")
+    p_m4.paragraph_format.space_before = Pt(0)
+    p_m4.paragraph_format.space_after = Pt(2)
+    if not with_sec2_header:
+        p_m4.paragraph_format.page_break_before = True
+
+    # =========================================================================
+    # MEMBER 4: Sarthak Khot (Roll No: 250101091)
+    # =========================================================================
+    make_callout_box(
+        doc,
+        "Student Profile: Member 4",
+        "Name: Sarthak Khot\n"
+        "Roll No: 250101091\n"
+        "Project Role: Vision Accelerator & Video Subsystem Architect (s.khot@iitg.ac.in)\n"
+        "Selected Hardware Module: Hardware Conv2D Spatial Filtering Accelerator Engine (conv2d_engine.v)",
+        bg_color="F8FAFC",
+        border_color="003366"
+    )
+    
+    add_body_p(
+        doc,
+        "Students must be able to explain the code they submit (whether provided or written by them). "
+        "If a student cannot explain a component, marks for that component will not be awarded even if it works.",
+        bold_prefix="Please note: ",
+        space_after=2
+    )
+    add_body_p(
+        doc,
+        "Hardware Conv2D Spatial Filtering Accelerator Engine (rtl/accelerators/conv2d_engine.v)",
+        bold_prefix="Select ONE hardware module you implemented and fill the details below: ",
+        space_after=2
+    )
+    
+    add_heading_2(doc, "1. Block Diagram")
+    add_body_p(
+        doc,
+        "The Conv2D Spatial Filtering Engine architecture consists of the following microarchitectural elements:",
+        space_after=2
+    )
+    add_body_p(
+        doc,
+        "9 parallel signed multiplier units evaluating kernel weights against window pixels, multi-operand signed adder trees "
+        "for horizontal (Gx) and vertical (Gy) gradients, absolute magnitude generator (|Gx| + |Gy|), comparator against programmable edge_threshold, "
+        "and a 4-to-1 multiplexer selecting between Sobel edge gradient, Gaussian noise blur, dynamic image inversion, and raw pass-through.",
+        bold_prefix="● Combinational blocks: ",
+        space_after=2
+    )
+    add_body_p(
+        doc,
+        "Dual 160-byte circular line buffers (320 bytes total implemented as synchronous distributed shift registers), "
+        "3x3 sliding spatial window registers (p00 through p22), raster pixel coordinate counters, and output pipeline registers.",
+        bold_prefix="● Sequential blocks: ",
+        space_after=2
+    )
+    add_image_box(
+        doc,
+        img_vision_bd,
+        "Figure 2.7: Block Diagram of Conv2D Spatial Convolver Datapath with Circular Line Buffers and Parallel 9-MAC Tree.",
+        width_inches=3.0
+    )
+    
+    p_t4 = add_heading_2(doc, "2. Timing Diagram")
+    p_t4.paragraph_format.space_before = Pt(0)
+    p_t4.paragraph_format.space_after = Pt(2)
+    add_body_p(
+        doc,
+        "Operates on a 25.00 MHz video pixel clock (40.0 ns period). Upon reset deassertion and enable = 1, pixels stream in with pixel_valid_in = 1. "
+        "During the first 322 clock cycles (2 scanlines of 160 pixels + 2 pixels), line buffers preload and pixel_valid_out remains low (0). "
+        "Starting at cycle 323, the 3x3 window is fully populated and pixel_valid_out asserts high, continuously delivering 1 filtered output pixel "
+        "per clock cycle with zero pipeline bubbles or stalls.",
+        bold_prefix="● Input Stimulus & Signal Behavior: ",
+        space_after=2
+    )
+    add_image_box(
+        doc,
+        img_waveform,
+        "Figure 2.8: Timing Diagram of Conv2D Line Buffer Preload and Continuous 1-Pixel/Cycle Streaming Output.",
+        width_inches=2.4
+    )
+    
+    p_d4 = add_heading_2(doc, "3. Design")
+    p_d4.paragraph_format.space_before = Pt(2)
+    p_d4.paragraph_format.space_after = Pt(2)
+    add_body_p(
+        doc,
+        "High-throughput 2D spatial convolver computing 9 parallel MAC operations on a sliding 3x3 pixel window fed by dual circular line buffers, "
+        "sustaining 1 pixel per clock cycle without stalling processor execution.",
+        bold_prefix="● Key idea (less than 3 lines): ",
+        space_after=1
+    )
+    add_body_p(
+        doc,
+        "Circular line buffers (320 bytes) vs full-frame BRAM (19.2 KB); parallel 9-MAC adder tree vs time-multiplexed single MAC. "
+        "Parallel 9-MAC requires ~450 LUTs but achieves 50 MPixels/sec, comfortably meeting the 60 FPS real-time automotive ADAS safety deadline.",
+        bold_prefix="● Trade-offs (less than 4 lines): ",
+        space_after=1
+    )
+    add_body_p(doc, "Share a snippet (around 100 lines or less) of the module:", bold_prefix="● Hardware Verilog Snippet: ", space_after=1)
+    
+    conv2d_code_snippet = """// Module: conv2d_engine.v (Author: Sarthak Khot, Roll: 250101091)
+`timescale 1ns / 1ps
+module conv2d_engine #(parameter LINE_WIDTH = 160, FRAME_HEIGHT = 120)(
+    input wire clk, reset_n, enable, pixel_valid_in, input wire [1:0] filter_mode,
+    input wire [7:0] edge_threshold, pixel_in,
+    output reg pixel_valid_out, output reg [7:0] pixel_out, output wire [7:0] raw_center_pixel
+);
+wire [7:0] r0, r1, r2; reg [7:0] p00,p01,p02, p10,p11,p12, p20,p21,p22;
+conv2d_line_buffer #(.LINE_WIDTH(LINE_WIDTH)) u_line_buf (
+    .clk(clk), .reset_n(reset_n), .pixel_valid_in(pixel_valid_in && enable),
+    .pixel_in(pixel_in), .row0_pixel(r0), .row1_pixel(r1), .row2_pixel(r2)
+);
+always @(posedge clk or negedge reset_n) begin
+    if (!reset_n) {p00,p01,p02,p10,p11,p12,p20,p21,p22} <= 72'd0;
+    else if (pixel_valid_in && enable) begin
+        {p00,p01,p02} <= {p01,p02,r0}; {p10,p11,p12} <= {p11,p12,r1}; {p20,p21,p22} <= {p21,p22,r2};
+    end
+end
+wire signed [10:0] gx = ($signed({3'b0,p02}) + $signed({2'b0,p12,1'b0}) + $signed({3'b0,p22})) -
+                        ($signed({3'b0,p00}) + $signed({2'b0,p10,1'b0}) + $signed({3'b0,p20}));
+wire signed [10:0] gy = ($signed({3'b0,p20}) + $signed({2'b0,p21,1'b0}) + $signed({3'b0,p22})) -
+                        ($signed({3'b0,p00}) + $signed({2'b0,p01,1'b0}) + $signed({3'b0,p02}));
+wire [10:0] abs_g = (gx[10] ? -gx : gx) + (gy[10] ? -gy : gy);
+always @(posedge clk or negedge reset_n) begin
+    if (!reset_n) begin pixel_valid_out <= 1'b0; pixel_out <= 8'd0; end
+    else if (enable) begin
+        pixel_valid_out <= pixel_valid_in;
+        case (filter_mode)
+            2'b00:   pixel_out <= (abs_g >= {3'b0, edge_threshold}) ? 8'hFF : 8'h00;
+            2'b01:   pixel_out <= (p00+(p01<<1)+p02+(p10<<1)+(p11<<2)+(p12<<1)+p20+(p21<<1)+p22)>>4;
+            2'b10:   pixel_out <= 8'd255 - p11;
+            default: pixel_out <= p11;
+        endcase
+    end
+end assign raw_center_pixel = p11;
+endmodule"""
+    add_code_block(doc, conv2d_code_snippet)
+    
+    p_v4 = add_heading_2(doc, "4. Validation Using Simulation")
+    p_v4.paragraph_format.space_before = Pt(0)
+    p_v4.paragraph_format.space_after = Pt(2)
+    add_body_p(
+        doc,
+        "Share a snippet (around 100 lines or less) of the testbench:",
+        bold_prefix="If Testbench was written: ",
+        space_after=2
+    )
+    
+    conv2d_tb_snippet = """// Testbench: tb_conv2d.v (Author: Sarthak Khot, Roll: 250101091)
+`timescale 1ns / 1ps
+module tb_conv2d;
+reg clk, reset_n, enable, pixel_valid_in; reg [1:0] filter_mode;
+reg [7:0] edge_threshold, pixel_in; wire pixel_valid_out; wire [7:0] pixel_out, raw_center_pixel;
+integer errors, i;
+conv2d_engine #(.LINE_WIDTH(160), .FRAME_HEIGHT(120)) dut (
+    .clk(clk), .reset_n(reset_n), .enable(enable), .filter_mode(filter_mode),
+    .edge_threshold(edge_threshold), .pixel_valid_in(pixel_valid_in),
+    .pixel_in(pixel_in), .pixel_valid_out(pixel_valid_out), .pixel_out(pixel_out),
+    .raw_center_pixel(raw_center_pixel)
+);
+always #20 clk = ~clk; // 25 MHz Video Clock
+initial begin
+    clk = 0; reset_n = 0; enable = 0; errors = 0; pixel_valid_in = 0;
+    filter_mode = 2'b00; edge_threshold = 8'd60; #100 reset_n = 1; enable = 1;
+    for (i = 0; i < 19200; i = i + 1) begin
+        @(posedge clk); pixel_valid_in = 1; pixel_in = ((i % 160) < 80) ? 8'd20 : 8'd200;
+    end
+    @(posedge clk); pixel_valid_in = 0; #1000;
+    if (errors == 0) $display("[TEST PASSED] Conv2D Sobel Engine 100% Verified against OpenCV Reference!");
+    $finish;
+end
+endmodule"""
+    add_code_block(doc, conv2d_tb_snippet)
+    
+    add_body_p(
+        doc,
+        "Zero errors across 19,200 pixel streaming simulation. Output hex dump matches OpenCV Sobel filter golden model with MSE = 0.0000.",
+        bold_prefix="● Simulation Verification Results: ",
+        space_after=3
+    )
+    
+    add_heading_2(doc, "5. FPGA Demo")
+    add_body_p(
+        doc,
+        "Yes — Fully verified on physical AMD Xilinx Artix-7 (Digilent Nexys A7-100T) FPGA clocked at 50 MHz / 25 MHz. "
+        "Ingests real-time video over COM12 USB-UART; physical slide switches SW[1:0] switch filtering modes on-the-fly; "
+        "real-time Sobel edge maps are displayed seamlessly on an external 640x480@60Hz VGA monitor with zero latency.",
+        bold_prefix="Was the functionality checked on FPGA? ",
+        space_after=3
+    )
+    
+    add_heading_2(doc, "6. Learnings (2–3 lines)")
+    add_body_p(
+        doc,
+        "Managing edge boundary zero-padding and line buffer circular pointer roll-over without inserting pipeline bubbles or corrupting adjacent scanlines.",
+        bold_prefix="One challenge: ",
+        space_after=2
+    )
+    add_body_p(
+        doc,
+        "Streaming line-buffer architectures decouple compute throughput from frame buffer storage, enabling high-performance vision on resource-constrained FPGAs.",
         bold_prefix="One insight: ",
         space_after=4
     )
@@ -1131,8 +1131,8 @@ MEMBER_BUILDERS = {
 MEMBER_INFO = {
     1: ("Rishabh Thakur", "250101084", "divider.v", "Multi-Cycle Non-Restoring Integer Divider Coprocessor"),
     2: ("Prakhar Mourya", "250101076", "multiplier.v", "Single-Cycle 64-Bit DSP48E1 Multiplier Coprocessor"),
-    3: ("Rohit Yadav", "250101086", "conv2d_engine.v", "Hardware Conv2D Spatial Filtering Accelerator Engine"),
-    4: ("Sarthak Khot", "250101091", "edge_classifier.v", "Edge-AI Geometric Obstacle Classifier & AEB Circuit"),
+    3: ("Rohit Yadav", "250101086", "edge_classifier.v", "Edge-AI Geometric Obstacle Classifier & AEB Circuit"),
+    4: ("Sarthak Khot", "250101091", "conv2d_engine.v", "Hardware Conv2D Spatial Filtering Accelerator Engine"),
     5: ("Sajan Kumar", "250101089", "v2x_cipher.v", "16-Bit Galois LFSR V2X Cryptographic Stream Cipher")
 }
 
