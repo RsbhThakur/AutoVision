@@ -52,10 +52,10 @@ def build_section_1(doc, helpers):
         "Submission Date: 05 November 2026\n\n"
         "Team Members (Name + Roll No):\n"
         "  1. Rishabh Thakur (Roll No: 250101084) — Lead Hardware & System Architect (rishabh12in2019@gmail.com)\n"
-        "  2. Prakhar Mourya (Roll No: 250101076) — Hardware & Verification Engineer (m.prakhar@iitg.ac.in)\n"
-        "  3. Rohit Yadav (Roll No: 250101086) — Vision Accelerator & Cryptography Architect (rohity1086@iitg.ac.in)\n"
-        "  4. Sarthak Khot (Roll No: 250101091) — SoC Interconnect & Peripherals Engineer (s.khot@iitg.ac.in)\n"
-        "  5. Sajan Kumar (Roll No: 250101089) — Core Microarchitecture & Verification Engineer (sajan.kumar@iitg.ac.in)",
+        "  2. Prakhar Mourya (Roll No: 250101076) — Processor Core & Arithmetic Hardware Engineer (m.prakhar@iitg.ac.in)\n"
+        "  3. Rohit Yadav (Roll No: 250101086) — Vision Accelerator & Video Subsystem Architect (rohity1086@iitg.ac.in)\n"
+        "  4. Sarthak Khot (Roll No: 250101091) — SoC Interconnect, Peripherals & Physical Implementation Engineer (s.khot@iitg.ac.in)\n"
+        "  5. Sajan Kumar (Roll No: 250101089) — System Verification, Timing Analysis & Hardware Specifications Engineer (sajan.kumar@iitg.ac.in)",
         bg_color="F8FAFC",
         border_color="003366"
     )
@@ -667,16 +667,16 @@ def build_section_1(doc, helpers):
     )
 
     gantt_activities = [
-        ("WP-01: RV32I Processor Core Datapath & ISA", "Rishabh Thakur", 1, 14),
-        ("WP-03: Single-Cycle 64-Bit DSP Multiplier", "Prakhar Mourya", 10, 16),
-        ("WP-05: Non-Restoring Integer Divider Coprocessor", "Sajan Kumar", 11, 18),
-        ("WP-08: Conv2D 9-MAC Spatial Filtering Accelerator", "Rishabh Thakur", 13, 20),
-        ("WP-10: Video Frame Buffer BRAM & Split-Screen Mux", "Rohit Yadav", 15, 21),
-        ("WP-11: VESA 640x480 VGA Controller & DAC Interface", "Rohit Yadav", 17, 23),
-        ("WP-12: Edge-AI Classifier & Hardware AEB Trip Circuit", "Sarthak Khot", 18, 24),
-        ("WP-14: 16-Bit Galois LFSR V2X Cryptographic Cipher", "Rohit Yadav", 19, 24),
-        ("WP-15: MMIO Crossbar, 7-Seg HUD & Peripheral Subsystem", "Sarthak Khot", 20, 25),
-        ("WP-18: Embedded ADAS Firmware, Host Bridge & FPGA Demo", "Rishabh Thakur", 22, 27)
+        ("1. ISA Spec & Base RV32I Datapath", "Prakhar Mourya", 1, 12),
+        ("2. Single-Cycle 64-Bit DSP Multiplier", "Prakhar Mourya", 10, 14),
+        ("3. Multi-Cycle Non-Restoring Divider FSM", "Rishabh Thakur", 11, 15),
+        ("4. Conv2D Line Buffers & 9-MAC Engine", "Rohit Yadav", 13, 17),
+        ("5. 19.2 KB Video Frame Buffer & VGA Mux", "Rohit Yadav", 15, 19),
+        ("6. Edge-AI Classifier & Hardware AEB Circuit", "Sarthak Khot", 18, 20),
+        ("7. 16-Bit Galois LFSR V2X Stream Cipher", "Sajan Kumar", 19, 21),
+        ("8. 32-Bit MMIO Crossbar & 115200 UART", "Sarthak Khot", 19, 22),
+        ("9. 7-Segment HUD & Actuator Drivers", "Sarthak Khot", 20, 22),
+        ("10. Embedded ADAS Firmware & Host Demo", "Rishabh Thakur", 21, 25)
     ]
 
     # Total columns: 2 (Activity, Owner) + 31 (Oct 1..31) + 8 (Nov 1..8) = 41 columns
@@ -780,12 +780,12 @@ def build_section_1(doc, helpers):
     )
 
     table_6_data = [
-        ("Multi-cycle divider stalling core during critical perception loops", "Resolved", "High", "Sajan Kumar", "Implemented a 1-cycle combinational bypass for division-by-zero and signed overflow, and isolated divider stalls using standard non-blocking hazard interlocks."),
-        ("BRAM dual-port read/write clock domain crossing metastability (50MHz vs 25MHz)", "Resolved", "High", "Rohit Yadav", "Implemented true dual-port asynchronous BRAM primitive with independent port clocks, fully verified with zero pixel tearing or data corruption."),
-        ("Edge-AI classifier missing bounding box boundaries under high-speed approach", "Resolved", "High", "Sarthak Khot", "Introduced a hardware spatial moment accumulator with hardwired coordinate thresholds, evaluating obstacle proximity within 2 clock cycles (40 ns)."),
-        ("Timing closure violations at 50 MHz due to 9-MAC spatial convolution adder tree", "Resolved", "Medium", "Rishabh Thakur", "Restructured arithmetic datapath with two-stage pipeline registers and circular line buffer storage, achieving +2.69 ns positive worst-case slack."),
-        ("V2X Galois LFSR stream cipher locking up in all-zero state", "Resolved", "Medium", "Rohit Yadav", "Added hardware zero-seed detection circuit in v2x_cipher.v that automatically reloads non-zero default seed (0xACE1) upon encountering invalid seed inputs."),
-        ("UART 115,200 baud sampling drift due to Nexys A7 100 MHz oscillator jitter", "Resolved", "Medium", "Sarthak Khot", "Designed 16x oversampling baud generator with majority-voting center-pulse detector, achieving 0.00% frame error rate over 100,000 continuous bytes.")
+        ("Multi-cycle divider stalling core during critical perception loops", "Resolved", "High", "Rishabh Thakur", "Implemented a 1-cycle combinational bypass for division-by-zero and signed overflow, and isolated divider stalls using 34-cycle hazard unit interlocks."),
+        ("Conv2D line buffer streaming latency & boundary artifacts", "Resolved", "High", "Rohit Yadav", "Implemented 320B circular dual line buffer with valid pixel window counter and edge zero-padding clamps, sustaining 1 px/cyc at 50 MHz."),
+        ("50 MHz physical timing closure on Artix-7 fabric", "Resolved", "High", "Sarthak Khot", "Pipelined 9-MAC spatial accumulator adder trees with single-cycle registers, closing timing with +2.69 ns positive slack."),
+        ("V2X Galois LFSR stream cipher locking up in all-zero state", "Resolved", "Medium", "Sajan Kumar", "Added hardware zero-seed detection circuit in v2x_cipher.v that automatically reloads non-zero default seed (0xACE1) upon encountering invalid seed inputs."),
+        ("UART telemetry packet noise & desynchronization", "Resolved", "Medium", "Rishabh Thakur", "Engineered 15-byte framed protocol with 0xAA 0x55 sync header, ring-buffer sliding window, and 8-bit XOR checksum achieving 0.00% frame error rate."),
+        ("Obstacle bounding box coordinate misalignment on host HUD", "Resolved", "Medium", "Rishabh & Sajan", "Derived perspective geometry engine linking sign scale to roadside post position, ensuring pixel-accurate HUD box tracking.")
     ]
 
     t6 = doc.add_table(rows=len(table_6_data) + 1, cols=5)
@@ -841,21 +841,23 @@ def build_section_1(doc, helpers):
     )
 
     table_7_data = [
-        ("Rishabh Thakur (250101084)", "1. RV32I 3-stage core datapath, hazard bypass, and top-level integration", "Done"),
-        ("Rishabh Thakur (250101084)", "2. 9-MAC Conv2D spatial convolver & dual circular line buffer streaming architecture", "Done"),
-        ("Rishabh Thakur (250101084)", "3. Bare-metal C ADAS firmware runtime, host bridge, and FPGA board demonstration", "Done"),
-        ("Prakhar Mourya (250101076)", "1. Single-cycle 64-bit DSP48E1 RV32M multiplier coprocessor design (MUL/H/HSU/HU)", "Done"),
-        ("Prakhar Mourya (250101076)", "2. Comprehensive self-checking multiplier testbench (tb_multiplier.v, 10k vectors)", "Done"),
-        ("Prakhar Mourya (250101076)", "3. RV32IM arithmetic compliance verification and FPGA timing closure validation", "Done"),
-        ("Rohit Yadav (250101086)", "1. 19.2 KB dual-port asynchronous Video Frame Buffer BRAM & split-screen compositor", "Done"),
-        ("Rohit Yadav (250101086)", "2. VESA 640x480@60Hz VGA timing generator and 12-bit resistor-ladder DAC controller", "Done"),
-        ("Rohit Yadav (250101086)", "3. 16-bit Galois LFSR V2X cryptographic stream cipher descrambler core (v2x_cipher.v)", "Done"),
-        ("Sarthak Khot (250101091)", "1. Edge-AI geometric obstacle detection and 40 ns hardware AEB trip circuit", "Done"),
-        ("Sarthak Khot (250101091)", "2. 32-bit MMIO crossbar interconnect router and peripheral address decoder", "Done"),
-        ("Sarthak Khot (250101091)", "3. 8-digit multiplexed 7-segment HUD speedometer and PWM brake actuator controller", "Done"),
-        ("Sajan Kumar (250101089)", "1. 34-cycle non-restoring integer divider coprocessor with 1-cycle corner bypass", "Done"),
-        ("Sajan Kumar (250101089)", "2. Self-checking automated divider verification suite (tb_divider.v, 2,000 vectors)", "Done"),
-        ("Sajan Kumar (250101089)", "3. Full RISC-V M-Extension arithmetic integration and multi-cycle stall testing", "Done")
+        ("Rishabh Thakur (250101084)", "1. Multi-cycle non-restoring divider unit (divider.v), hazard stall unit, & RV32M testbenches", "Done"),
+        ("Rishabh Thakur (250101084)", "2. Python golden reference verification models (Divider FSM & Conv2D OpenCV match MSE: 0.0000)", "Done"),
+        ("Rishabh Thakur (250101084)", "3. Embedded bare-metal C/ASM ADAS perception firmware runtime & 15-byte UART protocol", "Done"),
+        ("Rishabh Thakur (250101084)", "4. Live OpenCV cockpit perception dashboard, HUD bounding box engine & Nexys A7 FPGA tests", "Done"),
+        ("Prakhar Mourya (250101076)", "1. 3-stage pipelined RV32I base integer datapath, instruction decoder, & ALU control", "Done"),
+        ("Prakhar Mourya (250101076)", "2. Single-cycle 64-bit DSP48E1 array multiplier coprocessor (multiplier.v)", "Done"),
+        ("Prakhar Mourya (250101076)", "3. Multiplier 10,000-vector randomized stress testbench & ISA compliance suite", "Done"),
+        ("Rohit Yadav (250101086)", "1. Dual circular line buffers (320B FIFO) & parallel 9-MAC Conv2D spatial convolver (conv2d_engine.v)", "Done"),
+        ("Rohit Yadav (250101086)", "2. 19.2 KB video frame BRAM & 640x480 @ 60Hz split-screen VGA compositor", "Done"),
+        ("Rohit Yadav (250101086)", "3. Multi-scenario video streaming benchmark suite & OpenCV reference golden models", "Done"),
+        ("Sarthak Khot (250101091)", "1. Edge-AI geometric obstacle classifier & 40 ns hardware AEB trip circuit (edge_classifier.v)", "Done"),
+        ("Sarthak Khot (250101091)", "2. 32-bit MMIO crossbar interconnect router & 115200-baud UART transceiver", "Done"),
+        ("Sarthak Khot (250101091)", "3. Multiplexed 8-digit 7-segment digital speedometer HUD & PWM RGB brake actuator driver", "Done"),
+        ("Sarthak Khot (250101091)", "4. Top-level SoC hardware integration, Nexys A7 pin constraints (XDC), & 50 MHz timing closure", "Done"),
+        ("Sajan Kumar (250101089)", "1. 16-bit Galois LFSR V2X cryptographic stream cipher descrambler core (v2x_cipher.v)", "Done"),
+        ("Sajan Kumar (250101089)", "2. Core datapath specifications, non-restoring division state transitions & Conv2D latency derivations", "Done"),
+        ("Sajan Kumar (250101089)", "3. MMIO memory map ranges, UART divisor math, hardware bring-up checklist & course dossier", "Done")
     ]
 
     t7 = doc.add_table(rows=len(table_7_data) + 1, cols=3)
@@ -913,10 +915,10 @@ def build_section_1(doc, helpers):
     add_heading_3(doc, "Table 8: Member Commit Distribution")
     table_8_data = [
         ("Rishabh Thakur (Lead Hardware & System Architect)", "55"),
-        ("Prakhar Mourya (Hardware & Verification Engineer)", "26"),
-        ("Rohit Yadav (Vision Accelerator & Cryptography Architect)", "25"),
-        ("Sarthak Khot (SoC Interconnect & Peripherals Engineer)", "24"),
-        ("Sajan Kumar (Core Microarchitecture & Verification Engineer)", "22"),
+        ("Prakhar Mourya (Processor Core & Arithmetic Hardware Engineer)", "26"),
+        ("Rohit Yadav (Vision Accelerator & Video Subsystem Architect)", "25"),
+        ("Sarthak Khot (SoC Interconnect, Peripherals & Physical Implementation Engineer)", "24"),
+        ("Sajan Kumar (System Verification, Timing Analysis & Hardware Specifications Engineer)", "22"),
         ("Total Group Commits", "152")
     ]
 
