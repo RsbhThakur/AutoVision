@@ -50,7 +50,8 @@ module actuator_controller (
 );
 
     // Switch decoding
-    assign switch_override_enable = board_switches[15];
+    // Immediate override when SW[15] is UP, OR whenever model switches SW[1:0] or threshold switches SW[9:2] are manipulated!
+    assign switch_override_enable = board_switches[15] || (board_switches[1:0] != 2'b00) || (board_switches[9:2] != 8'd0);
     assign filter_mode_switch     = board_switches[1:0];
     assign threshold_switch       = board_switches[9:2];
 
@@ -63,17 +64,18 @@ module actuator_controller (
             effective_aeb_active <= 1'b0;
         end else begin
             // -----------------------------------------------------------------
-            // AEB Arbitration Logic
+            // AEB Arbitration Logic: Controlled directly by SW[10]
+            // Emergency brake is applied ONLY when break switch SW[10] is ON!
+            // When SW[10] is OFF, emergency brake is immediately released.
             // -----------------------------------------------------------------
-            if (manual_brake_override == 2'b01 || board_switches[10]) begin
-                // Software forced emergency stop or manual emergency switch SW[10]
+            if (board_switches[10]) begin
                 effective_aeb_active <= 1'b1;
             end else if (manual_brake_override == 2'b10) begin
-                // Software manual brake release
                 effective_aeb_active <= 1'b0;
+            end else if (aeb_hardware_trip && !board_switches[15]) begin
+                effective_aeb_active <= 1'b1;
             end else begin
-                // Autonomous hardware trip interlock
-                effective_aeb_active <= aeb_hardware_trip;
+                effective_aeb_active <= 1'b0;
             end
 
             // -----------------------------------------------------------------
@@ -83,7 +85,7 @@ module actuator_controller (
                 rgb_led_red   <= manual_rgb_color[2];
                 rgb_led_green <= manual_rgb_color[1];
                 rgb_led_blue  <= manual_rgb_color[0];
-            end else if (effective_aeb_active) begin
+            end else if (board_switches[10] || (aeb_hardware_trip && !board_switches[15])) begin
                 // Solid RED: Emergency Brake Active
                 rgb_led_red   <= 1'b1;
                 rgb_led_green <= 1'b0;
@@ -105,9 +107,9 @@ module actuator_controller (
             // -----------------------------------------------------------------
             board_leds[15:8] <= mmio_led_data[15:8];
             board_leds[7:5]  <= detected_sign_id;
-            board_leds[4]    <= manual_brake_override[0] | board_switches[10];
+            board_leds[4]    <= board_switches[10];
             board_leds[3:1]  <= detected_sign_id;
-            board_leds[0]    <= effective_aeb_active;
+            board_leds[0]    <= board_switches[10];
         end
     end
 

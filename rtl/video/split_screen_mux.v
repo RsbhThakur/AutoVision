@@ -29,6 +29,7 @@ module split_screen_mux #(
     input  wire [9:0]  pixel_y,
     input  wire [7:0]  raw_pixel,        // Grayscale pixel from Video Frame Buffer
     input  wire [7:0]  edge_pixel,       // Real-time edge pixel from Conv2D pipeline
+    input  wire [1:0]  filter_mode,      // 00: Sobel, 01: Gauss, 10: Invert, 11: Pass
     input  wire        bbox_valid,
     input  wire [7:0]  bbox_xmin,        // 160x120 space bounding box coordinates
     input  wire [7:0]  bbox_ymin,

@@ -116,10 +116,10 @@ module seven_seg_driver #(
                 3'd1: anode <= 8'b1111_1101;
                 3'd2: anode <= 8'b1111_1011;
                 3'd3: anode <= 8'b1111_0111;
-                3'd4: anode <= 8'b1110_1111;
-                3'd5: anode <= 8'b1101_1111;
-                3'd6: anode <= 8'b1011_1111;
-                3'd7: anode <= 8'b0111_1111;
+                3'd4: anode <= (digits_high == 32'hFFFF_FFFF) ? 8'hFF : 8'b1110_1111;
+                3'd5: anode <= (digits_high == 32'hFFFF_FFFF) ? 8'hFF : 8'b1101_1111;
+                3'd6: anode <= (digits_high == 32'hFFFF_FFFF) ? 8'hFF : 8'b1011_1111;
+                3'd7: anode <= (digits_high == 32'hFFFF_FFFF) ? 8'hFF : 8'b0111_1111;
                 default: anode <= 8'hFF;
             endcase
         end
@@ -135,23 +135,23 @@ module seven_seg_driver #(
         end else begin
             dp <= ~current_dp;
             case (current_nibble)
-                4'h0: cathode <= 7'b0000001; // "0"
-                4'h1: cathode <= 7'b1001111; // "1"
-                4'h2: cathode <= 7'b0010010; // "2"
-                4'h3: cathode <= 7'b0000110; // "3"
-                4'h4: cathode <= 7'b1001100; // "4"
-                4'h5: cathode <= 7'b0100100; // "5" / "S"
-                4'h6: cathode <= 7'b0100000; // "6"
-                4'h7: cathode <= 7'b0001111; // "7"
-                4'h8: cathode <= 7'b0000000; // "8"
-                4'h9: cathode <= 7'b0000100; // "9"
-                4'hA: cathode <= 7'b0001000; // "A" / "t"
-                4'hB: cathode <= 7'b1100000; // "b"
-                4'hC: cathode <= 7'b0110001; // "C"
-                4'hD: cathode <= 7'b1000010; // "d"
-                4'hE: cathode <= 7'b0110000; // "E"
-                4'hF: cathode <= 7'b0111000; // "F" / "P"
-                default: cathode <= 7'b1111111;
+                4'h0: cathode <= 7'b100_0000; // "0" (Segments a,b,c,d,e,f ON, g OFF)
+                4'h1: cathode <= 7'b111_1001; // "1" (Segments b,c ON)
+                4'h2: cathode <= 7'b010_0100; // "2" (Segments a,b,d,e,g ON)
+                4'h3: cathode <= 7'b011_0000; // "3" (Segments a,b,c,d,g ON)
+                4'h4: cathode <= 7'b001_1001; // "4" (Segments b,c,f,g ON)
+                4'h5: cathode <= 7'b001_0010; // "5" / "S" (Segments a,c,d,f,g ON)
+                4'h6: cathode <= 7'b000_0010; // "6" (Segments a,c,d,e,f,g ON)
+                4'h7: cathode <= 7'b111_1000; // "7" (Segments a,b,c ON)
+                4'h8: cathode <= 7'b000_0000; // "8" (All segments ON)
+                4'h9: cathode <= 7'b001_0000; // "9" (Segments a,b,c,d,f,g ON)
+                4'hA: cathode <= 7'b000_1000; // "A" / "t"
+                4'hB: cathode <= 7'b000_0011; // "b"
+                4'hC: cathode <= 7'b100_0110; // "C"
+                4'hD: cathode <= 7'b010_0001; // "d"
+                4'hE: cathode <= 7'b000_0110; // "E"
+                4'hF: cathode <= 7'b000_1110; // "F" / "P"
+                default: cathode <= 7'b111_1111; // All OFF (Blank)
             endcase
         end
     end

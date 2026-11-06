@@ -56,6 +56,14 @@ void adas_read_telemetry(adas_telemetry_t *telem) {
 void adas_update_vehicle_state(adas_telemetry_t *telem) {
     if (!telem) return;
 
+    // Emergency STOP switch or Autonomous Emergency Braking (AEB) Trip
+    if (telem->aeb_hardware_trip != 0) {
+        s_vehicle_speed_kmh = 0;
+        s_speed_limit_kmh   = 0;
+        actuator_set_brake_override(BRAKE_MODE_FORCE_TRIP);
+        return;
+    }
+
     // Evaluate Obstacle Classification and trigger Autonomous Emergency Braking
     switch (telem->sign_id) {
         case SIGN_ID_STOP:

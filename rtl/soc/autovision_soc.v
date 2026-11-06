@@ -253,12 +253,13 @@ module autovision_soc #(
     // 6. Dual-Port Video Frame Buffer (19.2 KB Block RAM)
     // -------------------------------------------------------------------------
     // Arbitration: Write from UART streaming pixel or direct CPU store
-    wire        fb_we_a   = descrambled_pixel_valid || (cs_vram && slave_we);
+    // When effective_aeb is active (Emergency Stop switch SW[10] or AEB tripped), freeze video frame!
+    wire        fb_we_a   = (descrambled_pixel_valid && !effective_aeb) || (cs_vram && slave_we);
     reg  [14:0] fb_uart_ptr;
     always @(posedge clk) begin
         if (!reset_n) begin
             fb_uart_ptr <= 15'd0;
-        end else if (descrambled_pixel_valid) begin
+        end else if (descrambled_pixel_valid && !effective_aeb) begin
             if (fb_uart_ptr == (FRAME_WIDTH * FRAME_HEIGHT - 1))
                 fb_uart_ptr <= 15'd0;
             else
@@ -309,8 +310,8 @@ module autovision_soc #(
             endcase
         end
     end
-    assign rdata_conv2d = (slave_addr[3:2] == 2'b00) ? {30'd0, reg_filter_mode} :
-                          (slave_addr[3:2] == 2'b01) ? {24'd0, reg_edge_threshold} :
+    assign rdata_conv2d = (slave_addr[3:2] == 2'b00) ? {30'd0, effective_filter_mode} :
+                          (slave_addr[3:2] == 2'b01) ? {24'd0, effective_threshold} :
                                                        {31'd0, reg_conv_enable};
 
     wire       effective_aeb;
@@ -318,9 +319,11 @@ module autovision_soc #(
     wire [7:0] threshold_sw;
     wire       switch_override_en;
 
-    // Override mode via physical slide switches if switch 15 is active
-    wire [1:0] effective_filter_mode = switch_override_en ? filter_mode_sw : reg_filter_mode;
-    wire [7:0] effective_threshold   = switch_override_en ? threshold_sw   : reg_edge_threshold;
+    // Immediate active override via physical slide switches SW[1:0], SW[9:2], or SW[15]
+    wire switch_override_active = switch_override_en || (board_switches[1:0] != 2'b00) || (board_switches[9:2] != 8'd0);
+    wire [1:0] effective_filter_mode = switch_override_active ? board_switches[1:0] : reg_filter_mode;
+    wire [7:0] effective_threshold   = (board_switches[9:2] != 8'd0) ? board_switches[9:2] :
+                                       (board_switches[15] ? 8'd0 : reg_edge_threshold);
 
     wire       conv_pixel_valid_out;
     wire [7:0] conv_pixel_out;
@@ -374,7 +377,7 @@ module autovision_soc #(
     assign rdata_classifier = (slave_addr[3:2] == 2'b00) ? {29'd0, detected_sign_id} :
                               (slave_addr[3:2] == 2'b01) ? {16'd0, classifier_confidence} :
                               (slave_addr[3:2] == 2'b10) ? {bbox_ymin, bbox_xmin, bbox_ymax, bbox_xmax} :
-                                                           {31'd0, aeb_hardware_trip};
+                                                           {31'd0, effective_aeb};
 
     // -------------------------------------------------------------------------
     // 9. Actuator & RGB LED AEB Brake Controller
@@ -404,7 +407,8 @@ module autovision_soc #(
     end
     assign rdata_actuator = (slave_addr[3:2] == 2'b00) ? {30'd0, reg_brake_override} :
                             (slave_addr[3:2] == 2'b01) ? {28'd0, reg_manual_rgb_en, reg_manual_rgb_col} :
-                                                         {16'd0, reg_led_data};
+                            (slave_addr[3:2] == 2'b10) ? {16'd0, reg_led_data} :
+                                                         {15'd0, effective_aeb, board_switches};
 
     actuator_controller u_actuators (
         .clk                    (clk),
@@ -435,9 +439,9 @@ module autovision_soc #(
 
     always @(posedge clk) begin
         if (!reset_n) begin
-            reg_7seg_low  <= 32'h0000_0000;
-            reg_7seg_high <= 32'h0000_0000;
-            reg_7seg_dp   <= 8'h00;
+            reg_7seg_low  <= 32'h0000_0060; // Decimal 0060 (60 km/h)
+            reg_7seg_high <= 32'h0000_0060; // Decimal 0060 (60 km/h)
+            reg_7seg_dp   <= 8'h10;
         end else if (cs_seven_seg && slave_we) begin
             case (slave_addr[3:2])
                 2'b00: reg_7seg_low  <= slave_wdata;
@@ -451,12 +455,27 @@ module autovision_soc #(
                              (slave_addr[3:2] == 2'b01) ? reg_7seg_high :
                                                           {24'd0, reg_7seg_dp};
 
+    // In hardware, immediately force 7-segment speed to 0000 when emergency brake is engaged!
+    wire [31:0] effective_7seg_low  = effective_aeb ? 32'h0000_0000 : reg_7seg_low;
+
+    // Status text generator for enhanced ADAS HUD mode (SW[14])
+    wire [31:0] adas_status_code = effective_aeb              ? 32'h0000_5A0F : // "StOP"
+                                   (detected_sign_id == 3'd1) ? 32'h0000_5A0F : // "StOP"
+                                   (detected_sign_id == 3'd2) ? 32'h0000_5F30 : // "SP30"
+                                   (detected_sign_id == 3'd3) ? 32'h0000_5F50 : // "SP50"
+                                   (reg_7seg_high != 32'h0000_0000 && reg_7seg_high != 32'hFFFF_FFFF) ? reg_7seg_high :
+                                                                32'h0000_ADA5;  // "AdAS"
+
+    // When SW[14] is 0 (default), disable left 4 digits by feeding 32'hFFFF_FFFF!
+    // When SW[14] is 1, show intelligent ADAS status code on the left 4 digits!
+    wire [31:0] effective_7seg_high = board_switches[14] ? adas_status_code : 32'hFFFF_FFFF;
+
     seven_seg_driver u_seven_seg (
         .clk            (clk),
         .reset_n        (reset_n),
-        .digits_low     (reg_7seg_low),
-        .digits_high    (reg_7seg_high),
-        .decimal_points (reg_7seg_dp),
+        .digits_low     (effective_7seg_low),
+        .digits_high    (effective_7seg_high),
+        .decimal_points (board_switches[14] ? reg_7seg_dp : 8'h00),
         .anode          (anode),
         .cathode        (cathode),
         .dp             (dp)
@@ -536,6 +555,7 @@ module autovision_soc #(
         .pixel_y        (vga_pixel_y),
         .raw_pixel      (vram_vga_dout),
         .edge_pixel     (conv_pixel_out),
+        .filter_mode    (effective_filter_mode),
         .bbox_valid     (bbox_valid),
         .bbox_xmin      (bbox_xmin),
         .bbox_ymin      (bbox_ymin),

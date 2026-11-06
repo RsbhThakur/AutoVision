@@ -10,7 +10,7 @@ REM Academic Standard: IIT Guwahati Advanced Computer Architecture (10/10 Target
 REM ==============================================================================
 
 echo ==============================================================================
-echo [AUTIVISION-DEMO] Launching Live ADAS Perception Dashboard & Streaming Bridge
+echo [AUTOVISION-DEMO] Launching Live ADAS Perception Dashboard and Streaming Bridge
 echo Academic Standard: IIT Guwahati Computer Architecture Laboratory
 echo ==============================================================================
 
@@ -24,10 +24,16 @@ if %errorlevel% neq 0 (
 
 set PORT_ARG=
 if not "%1"=="" (
-    echo [HARDWARE MODE] Connecting to physical FPGA board on port %1...
-    set PORT_ARG=--port %1
-) else (
-    echo [SIMULATION / SYNTHETIC MODE] Running real-time dashboard with synthetic road video...
+    REM Check if %1 starts with COM or /dev
+    echo %1 | findstr /i "COM /dev" >nul
+    if !errorlevel! equ 0 (
+        echo [HARDWARE MODE] Connecting to physical FPGA board on port %1...
+        set PORT_ARG=--port %1
+    )
+)
+
+if "%PORT_ARG%"=="" (
+    echo [HARDWARE / AUTO-DETECT] Searching for Nexys A7 FPGA hardware on serial ports...
 )
 
 if exist assets\traffic_demo_drive.avi (
@@ -36,7 +42,7 @@ if exist assets\traffic_demo_drive.avi (
     set VIDEO_ARG=
 )
 
-python scripts\host_pc_demo.py %PORT_ARG% %VIDEO_ARG%
+python scripts\host_pc_demo.py %PORT_ARG% %VIDEO_ARG% %*
 if %errorlevel% neq 0 (
     echo.
     echo [NOTE] Live GUI window closed or exited with code %errorlevel%.

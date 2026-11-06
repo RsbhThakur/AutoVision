@@ -123,6 +123,8 @@ class StreamDecoder:
     def feed(self, chunk: bytes):
         """Feeds new received bytes and yields any completed valid TelemetryPackets."""
         self.buffer.extend(chunk)
+        if len(self.buffer) > 256:
+            self.buffer = self.buffer[-60:]
         packets = []
 
         while len(self.buffer) >= PACKET_LEN:

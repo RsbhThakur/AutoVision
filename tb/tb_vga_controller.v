@@ -79,6 +79,7 @@ module tb_vga_controller;
         .pixel_y        (pixel_y),
         .raw_pixel      (raw_pixel),
         .edge_pixel     (edge_pixel),
+        .filter_mode    (2'b00),
         .bbox_valid     (sign_detected),
         .bbox_xmin      (bbox_xmin),
         .bbox_ymin      (bbox_ymin),

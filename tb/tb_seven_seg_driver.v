@@ -105,26 +105,26 @@ module tb_seven_seg_driver;
         // Test 2: Cathode Decoding for "StOP" and "0050"
         // ---------------------------------------------------------------------
         $display("\n[TEST 2] Verifying Segment Cathode Decodings...");
-        // Digit 0: status_code[3:0] = 4'hF -> "P" / "F" -> 7'b0111000
+        // Digit 0: status_code[3:0] = 4'hF -> "P" / "F" -> 7'b0001110 (Standard active-low {g..a})
         while (dut.digit_sel != 0) @(posedge clk);
         #1;
         test_count = test_count + 1;
-        if (cathode !== 7'b0111000) begin
-            $display("  [ERROR] Digit 0 cathode mismatch: expected 7'b0111000, got %b", cathode);
+        if (cathode !== 7'b0001110) begin
+            $display("  [ERROR] Digit 0 cathode mismatch: expected 7'b0001110, got %b", cathode);
             error_count = error_count + 1;
         end else begin
-            $display("  [PASS] Digit 0 correctly displays 'P' (7'b0111000)");
+            $display("  [PASS] Digit 0 correctly displays 'P' (7'b0001110)");
         end
 
-        // Digit 3: status_code[15:12] = 4'h5 -> "S" -> 7'b0100100
+        // Digit 3: status_code[15:12] = 4'h5 -> "S" -> 7'b0010010 (Standard active-low {g..a})
         while (dut.digit_sel != 3) @(posedge clk);
         #1;
         test_count = test_count + 1;
-        if (cathode !== 7'b0100100) begin
-            $display("  [ERROR] Digit 3 cathode mismatch: expected 7'b0100100, got %b", cathode);
+        if (cathode !== 7'b0010010) begin
+            $display("  [ERROR] Digit 3 cathode mismatch: expected 7'b0010010, got %b", cathode);
             error_count = error_count + 1;
         end else begin
-            $display("  [PASS] Digit 3 correctly displays 'S' (7'b0100100)");
+            $display("  [PASS] Digit 3 correctly displays 'S' (7'b0010010)");
         end
 
         // Digit 5: speed_data[7:4] = 4'h5 -> "5" -> 7'b0100100

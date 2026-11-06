@@ -31,6 +31,101 @@ HEIGHT = 120
 FPS = 30
 TOTAL_FRAMES = 180
 
+def get_lead_car_state(f_idx):
+    """
+    Computes continuous parametric distance and lighting for the preceding vehicle.
+    Guarantees the car is continuously visible in all 180 frames without disappearing.
+    """
+    f = f_idx % TOTAL_FRAMES
+    if 46 <= f <= 90:
+        # Approaching STOP sign / crosswalk - lead vehicle brakes to a stop
+        progress = min(1.0, (f - 45) / 32.0)
+        car_s = 0.22 + 0.63 * progress
+        brake_lights = True
+        hazard = True
+    elif 91 <= f <= 135:
+        # Resuming motion after stop, accelerating ahead to open headway
+        progress = min(1.0, (f - 90) / 30.0)
+        car_s = 0.85 - 0.57 * (progress ** 0.8)
+        brake_lights = False
+        hazard = False
+    elif 136 <= f <= 180:
+        # Cruising along highway at 50 km/h
+        progress = (f - 135) / 45.0
+        car_s = 0.28 - 0.06 * progress
+        brake_lights = False
+        hazard = False
+    else: # 0 <= f <= 45
+        # Open highway cruising at 60 km/h with subtle natural perspective breathing
+        car_s = 0.22 + 0.02 * np.sin(f * (2 * np.pi / 45.0))
+        brake_lights = False
+        hazard = False
+    return car_s, brake_lights, hazard
+
+def draw_preceding_car(img, car_s, brake_lights=False, horizon=46):
+    """
+    Renders realistic preceding vehicle with metallic red body, dark windshield,
+    tires, road shadow, license plate, and responsive brake lights.
+    """
+    car_w = int(14 + 32 * car_s)
+    car_h = int(10 + 22 * car_s)
+    car_cx = 80
+    car_cy = int(horizon + 6 + 48 * (car_s ** 1.3))
+    x0 = car_cx - car_w // 2
+    y0 = car_cy - car_h
+
+    # Contact shadow on pavement under vehicle
+    shadow_w = int(car_w * 1.1)
+    shadow_h = max(2, int(car_h * 0.16))
+    cv2.ellipse(img, (car_cx, car_cy), (shadow_w // 2, shadow_h), 0, 0, 360, (25, 25, 28), -1)
+
+    # Lower bumper & tires
+    tire_w = max(2, int(car_w * 0.16))
+    tire_h = max(3, int(car_h * 0.28))
+    cv2.rectangle(img, (x0 + 1, car_cy - tire_h), (x0 + 1 + tire_w, car_cy), (20, 20, 20), -1)
+    cv2.rectangle(img, (x0 + car_w - 1 - tire_w, car_cy - tire_h), (x0 + car_w - 1, car_cy), (20, 20, 20), -1)
+
+    # Car body (Ruby Red / Metallic Crimson)
+    cv2.rectangle(img, (x0, y0 + car_h // 3), (x0 + car_w, y0 + car_h), (35, 40, 185), -1)
+    # Highlight stripe on body
+    cv2.line(img, (x0 + 2, y0 + int(car_h * 0.38)), (x0 + car_w - 2, y0 + int(car_h * 0.38)), (55, 60, 220), 1)
+
+    # Cabin roof & Rear windshield
+    roof_inset = max(2, car_w // 6)
+    cv2.rectangle(img, (x0 + roof_inset, y0), (x0 + car_w - roof_inset, y0 + car_h // 2), (25, 30, 140), -1)
+    glass_inset = max(3, car_w // 5)
+    cv2.rectangle(img, (x0 + glass_inset, y0 + 2), (x0 + car_w - glass_inset, y0 + car_h // 2 - 2), (160, 120, 70), -1)
+
+    # Taillights / Brake lights
+    bl_w = max(2, int(car_w * 0.2))
+    bl_h = max(3, int(car_h * 0.28))
+    bl_y0 = y0 + int(car_h * 0.45)
+    bl_y1 = bl_y0 + bl_h
+    if brake_lights:
+        # Bright Glowing Brake Lights with halo
+        if car_s > 0.4:
+            glow_rad = bl_w + 2
+            cv2.circle(img, (x0 + 1 + bl_w // 2, bl_y0 + bl_h // 2), glow_rad, (0, 60, 220), -1)
+            cv2.circle(img, (x0 + car_w - 1 - bl_w // 2, bl_y0 + bl_h // 2), glow_rad, (0, 60, 220), -1)
+        cv2.rectangle(img, (x0 + 1, bl_y0), (x0 + 1 + bl_w, bl_y1), (0, 0, 255), -1)
+        cv2.rectangle(img, (x0 + car_w - 1 - bl_w, bl_y0), (x0 + car_w - 1, bl_y1), (0, 0, 255), -1)
+        # Center high-mounted stop lamp (CHMSL)
+        if car_w >= 24:
+            chmsl_w = max(4, car_w // 4)
+            cv2.rectangle(img, (car_cx - chmsl_w // 2, y0 + 1), (car_cx + chmsl_w // 2, y0 + 3), (0, 0, 255), -1)
+    else:
+        # Standard Running Taillights
+        cv2.rectangle(img, (x0 + 1, bl_y0), (x0 + 1 + bl_w, bl_y1), (25, 25, 180), -1)
+        cv2.rectangle(img, (x0 + car_w - 1 - bl_w, bl_y0), (x0 + car_w - 1, bl_y1), (25, 25, 180), -1)
+
+    # License plate
+    plate_w = max(6, int(car_w * 0.28))
+    plate_h = max(3, int(car_h * 0.16))
+    cv2.rectangle(img, (car_cx - plate_w // 2, y0 + int(car_h * 0.7)),
+                       (car_cx + plate_w // 2, y0 + int(car_h * 0.7) + plate_h), (240, 240, 240), -1)
+
+    return (x0, y0, x0 + car_w, car_cy)
+
 def draw_scenic_driving_frame(f_idx):
     """Renders a single high-quality driving perspective frame at 160x120 resolution."""
     img = np.zeros((HEIGHT, WIDTH, 3), dtype=np.uint8)
@@ -134,10 +229,10 @@ def draw_scenic_driving_frame(f_idx):
     #   46..90:  STOP Sign & Crosswalk + Lead Car (AEB Trip -> 0 km/h)
     #   91..135: YIELD Sign & Road Merge (30 km/h)
     #   136..180: SPEED 50 Sign & Speed Marker (50 km/h)
+
+    # Zebra Crosswalk on Road (during STOP scenario)
     if 46 <= f_idx <= 90:
         s = min(1.0, (f_idx - 45) / 35.0)
-
-        # Zebra Crosswalk on Road
         if s > 0.3:
             cw_y = int(horizon + 50 * (s ** 1.5))
             if cw_y < HEIGHT - 6:
@@ -145,27 +240,13 @@ def draw_scenic_driving_frame(f_idx):
                 for bx in range(80 - cw_w // 2, 80 + cw_w // 2, 10):
                     cv2.rectangle(img, (bx, cw_y), (bx + 6, cw_y + 4), (230, 230, 235), -1)
 
-        # Preceding Lead Car ahead
-        if s > 0.2:
-            car_s = (s - 0.2) / 0.8
-            car_w = int(14 + 32 * car_s)
-            car_h = int(10 + 22 * car_s)
-            car_cx = 80
-            car_cy = int(horizon + 6 + 48 * (car_s ** 1.3))
-            x0 = car_cx - car_w // 2
-            y0 = car_cy - car_h
-            # Car body (Ruby Red)
-            cv2.rectangle(img, (x0, y0 + car_h // 3), (x0 + car_w, y0 + car_h), (35, 40, 185), -1)
-            # Cabin roof & Rear windshield
-            cv2.rectangle(img, (x0 + car_w // 6, y0), (x0 + car_w - car_w // 6, y0 + car_h // 2), (25, 30, 140), -1)
-            cv2.rectangle(img, (x0 + car_w // 5, y0 + 2), (x0 + car_w - car_w // 5, y0 + car_h // 2 - 2), (160, 120, 70), -1)
-            # Glowing Brake Lights
-            bl_w = max(2, int(car_w * 0.2))
-            cv2.rectangle(img, (x0 + 1, y0 + int(car_h * 0.45)), (x0 + 1 + bl_w, y0 + int(car_h * 0.75)), (0, 0, 255), -1)
-            cv2.rectangle(img, (x0 + car_w - 1 - bl_w, y0 + int(car_h * 0.45)), (x0 + car_w - 1, y0 + int(car_h * 0.75)), (0, 0, 255), -1)
-            # License plate
-            cv2.rectangle(img, (car_cx - 4, y0 + int(car_h * 0.7)), (car_cx + 4, y0 + int(car_h * 0.88)), (240, 240, 240), -1)
+    # Preceding Lead Car ahead (Continuously visible on road ahead)
+    car_s, brake_lights, hazard = get_lead_car_state(f_idx)
+    draw_preceding_car(img, car_s, brake_lights=brake_lights, horizon=horizon)
 
+    # Roadside Signs on Right Post
+    if 46 <= f_idx <= 90:
+        s = min(1.0, (f_idx - 45) / 35.0)
         # Realistic STOP Sign on Right Post
         sign_scale = 0.25 + 0.75 * s
         sign_sz = int(16 + 28 * s)
@@ -225,7 +306,6 @@ def draw_scenic_driving_frame(f_idx):
             font_sc = 0.30 + 0.35 * s
             cv2.putText(img, "50", (c_x - int(7 * font_sc * 1.5), c_y + int(4 * font_sc * 1.5)),
                         cv2.FONT_HERSHEY_SIMPLEX, font_sc, (20, 20, 20), 1)
-
     return img
 
 def generate_video(out_path):

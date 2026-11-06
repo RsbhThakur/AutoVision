@@ -126,8 +126,11 @@ rx_cmd_3:
 
 check_hw_classifier:
     # -------------------------------------------------------------------------
-    # Step A2: Poll Hardware Obstacle Classification Telemetry
+    # Step A2: Poll Hardware Obstacle Classification Telemetry & Emergency Stop
     # -------------------------------------------------------------------------
+    lw   t4, 0x2C(s0)         # t4 = effective_aeb (from SW[10] or hardware trip)
+    bnez t4, handle_stop_sign # If Emergency STOP switch is ON, immediately decelerate to 0 km/h!
+
     lw   t1, 0x20(s0)         # t1 = hardware detected_sign_id
     bnez t1, eval_hw_sign     # If hardware classifier detects a sign, prioritize it!
     mv   t1, s5               # Otherwise use latched sign from Host PC scenario
@@ -171,12 +174,15 @@ evaluate_sign_dispatch:
     addi t5, zero, 3
     beq  t1, t5, handle_speed_sign
 
-    # Default: Clear road / Cruise Control
+    # Default: Clear road / Cruise Control (60 km/h)
     j    handle_clear_road
 
 handle_stop_sign:
     # EMERGENCY BRAKE TRIP: Rapid deceleration to 0 km/h
-    addi s1, zero, 0          # speed = 0 km/h
+    addi t1, zero, 1          # sign_id = 1 (STOP)
+    addi s1, zero, 0          # current_speed = 0 km/h
+    addi s2, zero, 0          # speed_limit = 0 km/h
+    addi t4, zero, 1          # AEB flag = 1
     addi t0, zero, 1          # Force Trip
     sw   t0, 0x30(s0)         # REG_ACTUATOR_OVERRIDE
     li   t0, 0xF00F           # Emergency LED pattern
@@ -214,10 +220,16 @@ handle_clear_road:
 
 update_hud:
     # -------------------------------------------------------------------------
-    # Step C: Update 7-Segment Display
+    # Step C: Update 7-Segment Display with Clean Decimal Speed
+    # 0000 for stop, 0020 for speed 20, 0040 for speed 40, 0060 for speed 60
     # -------------------------------------------------------------------------
-    sw   s1, 0x40(s0)         # Low digits = current speed
-    sw   s2, 0x44(s0)         # High digits = speed limit
+    mv   a0, s1
+    jal  ra, bin_to_bcd
+    sw   a0, 0x40(s0)         # Low digits = decimal current speed
+
+    mv   a0, s2
+    jal  ra, bin_to_bcd
+    sw   a0, 0x44(s0)         # High digits = decimal speed limit
 
     # -------------------------------------------------------------------------
     # Step D: Dispatch Binary Telemetry Packet over UART
@@ -313,4 +325,42 @@ poll_tx_raw:
     beqz t6, poll_tx_raw
 
     sw   a0, 0x50(s0)
+    ret
+
+# -----------------------------------------------------------------------------
+# Binary-to-BCD Decimal Conversion Subroutine (0..99 -> 0x0000..0x0099)
+# Input: a0 = integer (0..99)
+# Output: a0 = decimal BCD nibbles
+# Clobbers: t6
+# -----------------------------------------------------------------------------
+bin_to_bcd:
+    beqz a0, bcd_zero
+    addi t5, zero, 20
+    beq  a0, t5, bcd_20
+    addi t5, zero, 30
+    beq  a0, t5, bcd_30
+    addi t5, zero, 40
+    beq  a0, t5, bcd_40
+    addi t5, zero, 50
+    beq  a0, t5, bcd_50
+    addi t5, zero, 60
+    beq  a0, t5, bcd_60
+    ret
+bcd_zero:
+    addi a0, zero, 0
+    ret
+bcd_20:
+    li   a0, 0x0020
+    ret
+bcd_30:
+    li   a0, 0x0030
+    ret
+bcd_40:
+    li   a0, 0x0040
+    ret
+bcd_50:
+    li   a0, 0x0050
+    ret
+bcd_60:
+    li   a0, 0x0060
     ret

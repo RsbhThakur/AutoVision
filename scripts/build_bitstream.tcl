@@ -75,10 +75,20 @@ place_design -directive Default
 write_checkpoint -force "$BUILD_DIR/post_place.dcp"
 
 # ------------------------------------------------------------------------------
+# 4b. Physical Optimization (phys_opt_design) for 50 MHz Timing Closure
+# ------------------------------------------------------------------------------
+puts "\n--> Running Physical Optimization (phys_opt_design)..."
+phys_opt_design -directive AggressiveExplore
+
+# ------------------------------------------------------------------------------
 # 5. Routing (route_design)
 # ------------------------------------------------------------------------------
 puts "\n--> \[STEP 5/7\] Executing Physical Routing (route_design)..."
 route_design -directive Default
+
+puts "--> Running Post-Route Timing Cleanup..."
+phys_opt_design -directive AggressiveExplore
+route_design -tns_cleanup
 
 write_checkpoint -force "$BUILD_DIR/post_route.dcp"
 

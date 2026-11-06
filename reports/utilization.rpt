@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
 ---------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025
-| Date         : Fri Oct 23 16:20:55 2026
+| Date         : Fri Nov  6 19:17:56 2026
 | Host         : LAPTOP-81I962LI running 64-bit major release  (build 9200)
 | Command      : report_utilization -file C:/Users/risha/OneDrive/Desktop/AutoVision/reports/utilization.rpt -hierarchical
 | Design       : autovision_top_nexys
@@ -22,19 +22,20 @@ Table of Contents
 +--------------------------+--------------------+------------+------------+---------+------+------+--------+--------+------------+
 |         Instance         |       Module       | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs | RAMB36 | RAMB18 | DSP Blocks |
 +--------------------------+--------------------+------------+------------+---------+------+------+--------+--------+------------+
-| autovision_top_nexys     |              (top) |       6075 |       4027 |    2048 |    0 | 4404 |      8 |      0 |          4 |
+| autovision_top_nexys     |              (top) |       6145 |       4097 |    2048 |    0 | 4402 |      8 |      0 |          4 |
 |   (autovision_top_nexys) |              (top) |          4 |          4 |       0 |    0 |   29 |      0 |      0 |          0 |
-|   u_autovision_soc       |     autovision_soc |       6071 |       4023 |    2048 |    0 | 4375 |      8 |      0 |          4 |
-|     (u_autovision_soc)   |     autovision_soc |       2182 |        134 |    2048 |    0 |  163 |      0 |      0 |          0 |
-|     u_conv2d             |      conv2d_engine |       1032 |       1032 |       0 |    0 | 2670 |      0 |      0 |          0 |
-|       (u_conv2d)         |      conv2d_engine |        143 |        143 |       0 |    0 |   76 |      0 |      0 |          0 |
+|   u_autovision_soc       |     autovision_soc |       6141 |       4093 |    2048 |    0 | 4373 |      8 |      0 |          4 |
+|     (u_autovision_soc)   |     autovision_soc |       2195 |        147 |    2048 |    0 |  163 |      0 |      0 |          0 |
+|     u_conv2d             |      conv2d_engine |       1035 |       1035 |       0 |    0 | 2670 |      0 |      0 |          0 |
+|       (u_conv2d)         |      conv2d_engine |        146 |        146 |       0 |    0 |   76 |      0 |      0 |          0 |
 |       u_line_buf         | conv2d_line_buffer |        889 |        889 |       0 |    0 | 2594 |      0 |      0 |          0 |
-|     u_core               |         riscv_core |       2626 |       2626 |       0 |    0 | 1345 |      0 |      0 |          4 |
-|       u_id_ex_stage      |        id_ex_stage |       1693 |       1693 |       0 |    0 | 1243 |      0 |      0 |          4 |
+|     u_core               |         riscv_core |       2629 |       2629 |       0 |    0 | 1345 |      0 |      0 |          4 |
+|       u_id_ex_stage      |        id_ex_stage |       1698 |       1698 |       0 |    0 | 1243 |      0 |      0 |          4 |
 |         (u_id_ex_stage)  |        id_ex_stage |        620 |        620 |       0 |    0 | 1100 |      0 |      0 |          0 |
-|         u_divider        |            divider |       1028 |       1028 |       0 |    0 |  143 |      0 |      0 |          0 |
-|       u_if_stage         |           if_stage |        933 |        933 |       0 |    0 |  102 |      0 |      0 |          0 |
-|     u_uart               |   uart_transceiver |         97 |         97 |       0 |    0 |   70 |      0 |      0 |          0 |
+|         u_divider        |            divider |       1033 |       1033 |       0 |    0 |  143 |      0 |      0 |          0 |
+|       u_if_stage         |           if_stage |        931 |        931 |       0 |    0 |  102 |      0 |      0 |          0 |
+|     u_seven_seg          |   seven_seg_driver |         66 |         66 |       0 |    0 |   35 |      0 |      0 |          0 |
+|     u_uart               |   uart_transceiver |         98 |         98 |       0 |    0 |   70 |      0 |      0 |          0 |
 |     u_vga_timing         |     vga_controller |         67 |         67 |       0 |    0 |   41 |      0 |      0 |          0 |
 +--------------------------+--------------------+------------+------------+---------+------+------+--------+--------+------------+
 * Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining
