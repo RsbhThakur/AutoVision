@@ -2,7 +2,7 @@
 // AutoVision-RISC-V: 16-Bit Galois LFSR Cryptographic Stream Cipher Descrambler
 // Module: v2x_cipher.v
 // Work Package: [WP-14][ACCEL][STRETCH] (Issue #14)
-// Assignee: AutoVision Engineering Team (Rohit Yadav & Sajan Kumar)
+// Assignee: Sarthak Khot
 // Target FPGA: AMD Xilinx Artix-7 XC7A100T-1CSG324C
 // Toolchain: AMD Vivado 2025.2 / Icarus Verilog 12+
 // Academic Standard: IIT Guwahati Advanced Computer Architecture (10/10 Target)
