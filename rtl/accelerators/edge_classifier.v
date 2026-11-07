@@ -1,27 +1,3 @@
-// ==============================================================================
-// AutoVision-RISC-V: Edge-AI Geometric Obstacle Classifier & AEB Trip Circuit
-// Module: edge_classifier.v
-// Work Package: [WP-12][ACCEL] (Issue #12), [WP-15][SOC]
-// Assignee: Rohit Yadav
-// Target FPGA: AMD Xilinx Artix-7 XC7A100T-1CSG324C
-// Toolchain: AMD Vivado 2025.2 / Icarus Verilog 12+
-// Academic Standard: IIT Guwahati Advanced Computer Architecture (10/10 Target)
-//
-// Description:
-// Real-time streaming edge geometric classifier and autonomous emergency braking (AEB)
-// hardware interlock circuit.
-//
-// Classification Heuristics:
-//   - 3'b000: Clear Road / No Obstacle
-//   - 3'b001: SIGN_STOP        (Octagon: 4-quadrant symmetric edge distribution & flat rows)
-//   - 3'b010: SIGN_YIELD       (Inverted Triangle: centroid skew towards bottom apex)
-//   - 3'b011: SIGN_SPEED_LIMIT (Circle: uniform circular boundary, aspect ratio ~ 1.0)
-//
-// Hardware AEB Interlock:
-// Autonomous trip circuit operating with sub-frame deterministic latency (< 16.6 ms).
-// Immediately asserts emergency brake actuators without CPU polling bottleneck.
-// ==============================================================================
-
 `timescale 1ns / 1ps
 
 module edge_classifier #(
