@@ -2,7 +2,7 @@
 // AutoVision-RISC-V: Edge-AI Geometric Obstacle Classifier & AEB Trip Circuit
 // Module: edge_classifier.v
 // Work Package: [WP-12][ACCEL] (Issue #12), [WP-15][SOC]
-// Assignee: Sarthak Khot (s.khot@iitg.ac.in)
+// Assignee: Rohit Yadav
 // Target FPGA: AMD Xilinx Artix-7 XC7A100T-1CSG324C
 // Toolchain: AMD Vivado 2025.2 / Icarus Verilog 12+
 // Academic Standard: IIT Guwahati Advanced Computer Architecture (10/10 Target)
