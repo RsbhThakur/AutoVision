@@ -1,25 +1,3 @@
-// ==============================================================================
-// AutoVision-RISC-V: 16-Bit Galois LFSR Cryptographic Stream Cipher Descrambler
-// Module: v2x_cipher.v
-// Work Package: [WP-14][ACCEL][STRETCH] (Issue #14)
-// Assignee: Sarthak Khot
-// Target FPGA: AMD Xilinx Artix-7 XC7A100T-1CSG324C
-// Toolchain: AMD Vivado 2025.2 / Icarus Verilog 12+
-// Academic Standard: IIT Guwahati Advanced Computer Architecture (10/10 Target)
-//
-// Description:
-// Hardware stream cipher descrambler securing incoming video pixel streams over
-// UART against man-in-the-middle tampering and spoofing.
-//
-// Cryptographic Architecture:
-//   - 16-Bit Galois LFSR Keystream Generator
-//   - Primitive Polynomial: P(x) = x^16 + x^14 + x^13 + x^11 + 1
-//   - Feedback Tap Mask: 16'hD400
-//   - Dynamic Key Seed Loading via MMIO (0x8000_0060)
-//   - Zero-Latency Stream Decryption: 1 pixel per clock cycle sustained
-//   - Non-destructive bypass mode when enable = 0
-// ==============================================================================
-
 `timescale 1ns / 1ps
 
 module v2x_cipher #(
