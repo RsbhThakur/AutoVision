@@ -1,17 +1,5 @@
 // ==============================================================================
-// AutoVision-RISC-V: 32-Bit Memory-Mapped Crossbar Interconnect & Peripheral Bridge
-// Module: mmio_crossbar.v
-// Work Package: [WP-15][SOC] (Issue #15)
-// Assignee: Sarthak Khot
-// Target FPGA: AMD Xilinx Artix-7 XC7A100T-1CSG324C
-// Toolchain: AMD Vivado 2025.2 / Icarus Verilog 12+
-// Academic Standard: IIT Guwahati Advanced Computer Architecture (10/10 Target)
-//
-// Description:
-// High-performance single-cycle 32-bit Memory-Mapped I/O (MMIO) crossbar interconnect.
-// Decodes byte addresses from the RV32IM processor core datapath and arbitrates
-// read/write transactions to on-chip memories and peripheral coprocessors.
-//
+
 // SoC Memory Map:
 //   - 0x0000_0000 - 0x0000_3FFF : Instruction BRAM (16 KB) [Dedicated Core IF]
 //   - 0x0001_0000 - 0x0001_3FFF : Data BRAM (16 KB) [cs_dmem]
