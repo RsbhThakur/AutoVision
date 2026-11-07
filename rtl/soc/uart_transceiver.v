@@ -1,22 +1,3 @@
-// ==============================================================================
-// AutoVision-RISC-V: 115200-Baud Bi-Directional UART Transceiver
-// Module: uart_transceiver.v
-// Work Package: [WP-15][SOC]
-// Target FPGA: AMD Xilinx Artix-7 XC7A100T-1CSG324C (Nexys A7-100T)
-// Toolchain: AMD Vivado 2025.2 / Icarus Verilog 12+
-// Academic Standard: IIT Guwahati Advanced Computer Architecture (10/10 Target)
-//
-// Description:
-// Full-duplex asynchronous serial transceiver connecting the AutoVision SoC to
-// the host PC for real-time video frame streaming, telemetry, and debugging.
-//
-// Timing Specifications:
-//   - Clock Frequency: 50.0 MHz
-//   - Standard Baud Rate: 115,200 bps
-//   - Baud Rate Divisor: 50,000,000 / 115,200 = 434 clocks/bit (configurable)
-//   - Framing: 8 Data Bits, 1 Stop Bit, No Parity (8N1)
-// ==============================================================================
-
 `timescale 1ns / 1ps
 
 module uart_transceiver #(
