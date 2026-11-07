@@ -2,7 +2,7 @@
 // AutoVision-RISC-V: 32-Bit Memory-Mapped Crossbar Interconnect & Peripheral Bridge
 // Module: mmio_crossbar.v
 // Work Package: [WP-15][SOC] (Issue #15)
-// Assignee: AutoVision Engineering Team (Rohit Yadav)
+// Assignee: Sarthak Khot
 // Target FPGA: AMD Xilinx Artix-7 XC7A100T-1CSG324C
 // Toolchain: AMD Vivado 2025.2 / Icarus Verilog 12+
 // Academic Standard: IIT Guwahati Advanced Computer Architecture (10/10 Target)
