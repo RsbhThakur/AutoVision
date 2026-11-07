@@ -1,22 +1,3 @@
-// ==============================================================================
-// AutoVision-RISC-V: Tri-Color RGB AEB Brake Driver & Actuator Controller
-// Module: actuator_controller.v
-// Work Package: [WP-13][SOC] (Issue #13), [WP-15][SOC]
-// Assignee: Sarthak Khot (s.khot@iitg.ac.in)
-// Target FPGA: AMD Xilinx Artix-7 XC7A100T-1CSG324C (Nexys A7-100T)
-// Toolchain: AMD Vivado 2025.2 / Icarus Verilog 12+
-// Academic Standard: IIT Guwahati Advanced Computer Architecture (10/10 Target)
-//
-// Description:
-// Autonomous Emergency Braking (AEB) physical actuator driver and board telemetry
-// controller interfacing with Nexys A7 tri-color RGB LEDs, 16 user LEDs, and 16 switches.
-//
-// Actuator States:
-//   - RED   (Emergency Brake): Tripped by hardware edge classifier or CPU override
-//   - AMBER (Caution / Yield): Tripped by YIELD geometric sign detection
-//   - GREEN (Cruising): Nominal obstacle-free autonomous transit
-// ==============================================================================
-
 `timescale 1ns / 1ps
 
 module actuator_controller (
