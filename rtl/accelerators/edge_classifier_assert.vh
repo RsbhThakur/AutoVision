@@ -2,7 +2,7 @@
 // AutoVision-RISC-V: Formal & Simulation Verification Assertions for Edge Classifier
 // Module: edge_classifier_assert.vh
 // Work Package: [WP-12][ACCEL] Edge-AI Geometric Obstacle Classifier & AEB Trip
-// Assignee: Sarthak Khot (s.khot@iitg.ac.in)
+// Assignee: Rohit Yadav
 // Target FPGA: AMD Xilinx Artix-7 XC7A100T-1CSG324C
 // Toolchain: AMD Vivado 2025.2 / Icarus Verilog 12+
 // Academic Standard: IIT Guwahati Advanced Computer Architecture (10/10 Target)
