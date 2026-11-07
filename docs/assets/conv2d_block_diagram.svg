@@ -1,0 +1,554 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1150" width="100%" height="100%" style="background:#0b0f19; font-family:'Segoe UI', system-ui, -apple-system, sans-serif;">
+  <defs>
+    <!-- Gradients -->
+    <linearGradient id="grad-reg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="grad-mem" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2e1065"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+    <linearGradient id="grad-alu" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#064e3b"/>
+      <stop offset="100%" stop-color="#022c22"/>
+    </linearGradient>
+    <linearGradient id="grad-mux" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#881337"/>
+      <stop offset="100%" stop-color="#4c0519"/>
+    </linearGradient>
+    <linearGradient id="grad-comp" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#78350f"/>
+      <stop offset="100%" stop-color="#451a03"/>
+    </linearGradient>
+    
+    <!-- Markers -->
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrow-bus" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#60a5fa"/>
+    </marker>
+    <marker id="arrow-ctrl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#f43f5e"/>
+    </marker>
+    <marker id="arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#34d399"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#fbbf24"/>
+    </marker>
+    
+    <!-- Drop Shadow Filter -->
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity="0.4"/>
+    </filter>
+  </defs>
+
+  <style>
+    .title { font-size: 24px; font-weight: 800; fill: #f8fafc; letter-spacing: 0.5px; }
+    .subtitle { font-size: 13px; fill: #94a3b8; font-weight: 500; }
+    .sec-title { font-size: 13px; font-weight: 700; fill: #cbd5e1; text-transform: uppercase; letter-spacing: 1px; }
+    .label-main { font-size: 12px; font-weight: 700; fill: #f1f5f9; text-anchor: middle; }
+    .label-sub { font-size: 10px; font-weight: 500; fill: #94a3b8; text-anchor: middle; }
+    .label-bus { font-size: 9.5px; font-weight: 600; fill: #38bdf8; text-anchor: middle; }
+    .label-ctrl { font-size: 9.5px; font-weight: 600; fill: #fb7185; text-anchor: middle; }
+    .wire { stroke: #38bdf8; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .wire-thick { stroke: #60a5fa; stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .wire-ctrl { stroke: #f43f5e; stroke-width: 1.5; stroke-dasharray: 4,3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .wire-clk { stroke: #ef4444; stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .wire-emerald { stroke: #34d399; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .box-sec { fill: #0f172a; stroke: #334155; stroke-width: 1.5; stroke-dasharray: 6,4; rx: 12; opacity: 0.85; }
+    .clk-tri { fill: none; stroke: #ef4444; stroke-width: 1.5; }
+  </style>
+
+  <!-- ========================================================================= -->
+  <!-- HEADER & BANNER -->
+  <!-- ========================================================================= -->
+  <rect x="30" y="20" width="1860" height="65" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="60" y="52" class="title">AutoVision-RISC-V: conv2d_engine.v Microarchitecture Schematic</text>
+  <text x="60" y="72" class="subtitle">Author: Rishabh Thakur (Roll: 250101084) | Academic Standard: IIT Guwahati CS322/EE330 Advanced Computer Architecture</text>
+  
+  <text x="1480" y="48" class="subtitle" font-weight="600" fill="#38bdf8">Target FPGA: AMD Xilinx Artix-7 XC7A100T-1CSG324C</text>
+  <text x="1480" y="68" class="subtitle" fill="#94a3b8">Timing: 50 MHz (Slack WNS = +0.202 ns) | DSP Slices: 0 (Pure Shift-Add)</text>
+
+  <!-- ========================================================================= -->
+  <!-- SECTION CONTAINERS -->
+  <!-- ========================================================================= -->
+  <!-- 1. Line Buffer -->
+  <rect x="30" y="105" width="370" height="990" class="box-sec"/>
+  <text x="50" y="132" class="sec-title">1. Dual Circular Line Buffer (conv2d_line_buffer.v)</text>
+
+  <!-- 2. Sliding Window -->
+  <rect x="420" y="105" width="330" height="990" class="box-sec"/>
+  <text x="440" y="132" class="sec-title">2. 3x3 Spatial Sliding Window Matrix</text>
+
+  <!-- 3. Arithmetic Datapath -->
+  <rect x="770" y="105" width="670" height="990" class="box-sec"/>
+  <text x="790" y="132" class="sec-title">3. Parallel 4-Mode Arithmetic Datapath</text>
+
+  <!-- 4. Output Stage -->
+  <rect x="1460" y="105" width="430" height="990" class="box-sec"/>
+  <text x="1480" y="132" class="sec-title">4. Output Multiplexing &amp; Pipeline Registers</text>
+
+  <!-- ========================================================================= -->
+  <!-- SECTION 1: LINE BUFFER FIFO SUBSYSTEM -->
+  <!-- ========================================================================= -->
+  <!-- Inputs to Line Buffer -->
+  <rect x="50" y="160" width="130" height="36" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="115" y="183" class="label-main">pixel_in [7:0]</text>
+  
+  <rect x="50" y="210" width="130" height="30" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="115" y="230" class="label-main">pixel_valid_in</text>
+
+  <rect x="50" y="250" width="130" height="30" rx="6" fill="#1e293b" stroke="#f43f5e" stroke-width="1.5"/>
+  <text x="115" y="270" class="label-main">enable</text>
+
+  <!-- Line Buffer 1 (Row N-1) -->
+  <g filter="url(#shadow)">
+    <rect x="50" y="320" width="320" height="110" rx="8" fill="url(#grad-mem)" stroke="#a855f7" stroke-width="2"/>
+    <text x="210" y="352" class="label-main" fill="#e9d5ff">line_buf_1 [0:159]</text>
+    <text x="210" y="372" class="label-sub" fill="#d8b4fe">160 x 8-bit Synchronous RAM (Row N-1)</text>
+    <text x="210" y="392" class="label-sub" fill="#c084fc">Physical Synthesis: Distributed LUTRAM / SRL16E</text>
+    <text x="210" y="412" class="label-sub" fill="#a855f7">Lag: Exactly LINE_WIDTH (160 clock cycles)</text>
+  </g>
+
+  <!-- Line Buffer 0 (Row N-2) -->
+  <g filter="url(#shadow)">
+    <rect x="50" y="480" width="320" height="110" rx="8" fill="url(#grad-mem)" stroke="#a855f7" stroke-width="2"/>
+    <text x="210" y="512" class="label-main" fill="#e9d5ff">line_buf_0 [0:159]</text>
+    <text x="210" y="532" class="label-sub" fill="#d8b4fe">160 x 8-bit Synchronous RAM (Row N-2)</text>
+    <text x="210" y="552" class="label-sub" fill="#c084fc">Physical Synthesis: Distributed LUTRAM / SRL16E</text>
+    <text x="210" y="572" class="label-sub" fill="#a855f7">Lag: Exactly 2 * LINE_WIDTH (320 clock cycles)</text>
+  </g>
+
+  <!-- Cascade wire from LB1 to LB0 -->
+  <path d="M 210,430 L 210,480" class="wire-thick" marker-end="url(#arrow-bus)"/>
+  <text x="255" y="458" class="label-bus">Cascade [7:0]</text>
+
+  <!-- Input wire to LB1 -->
+  <path d="M 180,178 L 210,178 L 210,320" class="wire-thick" marker-end="url(#arrow-bus)"/>
+
+  <!-- Circular Pointer Controller -->
+  <g filter="url(#shadow)">
+    <!-- ptr Register -->
+    <rect x="50" y="640" width="110" height="65" rx="6" fill="url(#grad-reg)" stroke="#3b82f6" stroke-width="2"/>
+    <polyline points="50,695 56,690 50,685" class="clk-tri"/>
+    <text x="105" y="670" class="label-main">ptr [7:0]</text>
+    <text x="105" y="690" class="label-sub">8-bit Reg (0..159)</text>
+
+    <!-- +1 Adder -->
+    <path d="M 195,640 L 255,640 L 265,655 L 255,670 L 195,670 L 205,655 Z" fill="url(#grad-alu)" stroke="#22c55e" stroke-width="1.5"/>
+    <text x="230" y="659" class="label-main">ADD +1</text>
+
+    <!-- Comparator == 159 -->
+    <polygon points="205,715 240,690 275,715 240,740" fill="url(#grad-comp)" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="240" y="718" class="label-main" font-size="10">== 159 ?</text>
+
+    <!-- 2:1 Pointer Wrap MUX (Trapezoid) -->
+    <polygon points="310,635 345,650 345,710 310,725" fill="url(#grad-mux)" stroke="#f43f5e" stroke-width="1.8"/>
+    <text x="328" y="678" class="label-main" font-size="10" transform="rotate(-90 328 678)">MUX 2:1</text>
+  </g>
+
+  <!-- Pointer Loop Wires -->
+  <path d="M 160,672 L 195,655" class="wire" marker-end="url(#arrow)"/>
+  <path d="M 160,672 L 175,672 L 175,715 L 205,715" class="wire" marker-end="url(#arrow)"/>
+  <path d="M 265,655 L 310,660" class="wire" marker-end="url(#arrow)"/>
+  <path d="M 275,715 L 310,700" class="wire-ctrl" marker-end="url(#arrow-ctrl)"/>
+  <!-- Wrap feedback to ptr register -->
+  <path d="M 345,680 L 365,680 L 365,760 L 35,760 L 35,672 L 50,672" class="wire" marker-end="url(#arrow)"/>
+  <text x="200" y="753" class="label-bus">ptr_next [7:0] (0 if wrap, else ptr+1)</text>
+
+  <!-- Pointer Address Bus into RAMs -->
+  <path d="M 105,640 L 105,615 L 35,615 L 35,370 L 50,370" class="wire-ctrl" marker-end="url(#arrow-ctrl)"/>
+  <path d="M 35,535 L 50,535" class="wire-ctrl" marker-end="url(#arrow-ctrl)"/>
+  <text x="45" y="460" class="label-ctrl" transform="rotate(-90 45 460)">ADDR = ptr[7:0]</text>
+
+  <!-- 3 Staging Output Registers for Line Buffer -->
+  <g filter="url(#shadow)">
+    <!-- row0_pixel (Line N-2) -->
+    <rect x="250" y="800" width="130" height="60" rx="6" fill="url(#grad-reg)" stroke="#3b82f6" stroke-width="2"/>
+    <polyline points="250,850 256,845 250,840" class="clk-tri"/>
+    <text x="315" y="828" class="label-main">row0_pixel [7:0]</text>
+    <text x="315" y="848" class="label-sub">Row N-2 (Lag 320c)</text>
+
+    <!-- row1_pixel (Line N-1) -->
+    <rect x="250" y="885" width="130" height="60" rx="6" fill="url(#grad-reg)" stroke="#3b82f6" stroke-width="2"/>
+    <polyline points="250,935 256,930 250,925" class="clk-tri"/>
+    <text x="315" y="913" class="label-main">row1_pixel [7:0]</text>
+    <text x="315" y="933" class="label-sub">Row N-1 (Lag 160c)</text>
+
+    <!-- row2_pixel (Line N) -->
+    <rect x="250" y="970" width="130" height="60" rx="6" fill="url(#grad-reg)" stroke="#3b82f6" stroke-width="2"/>
+    <polyline points="250,1020 256,1015 250,1010" class="clk-tri"/>
+    <text x="315" y="998" class="label-main">row2_pixel [7:0]</text>
+    <text x="315" y="1018" class="label-sub">Row N (Direct 0c)</text>
+  </g>
+
+  <!-- Connect RAMs to Staging Regs -->
+  <path d="M 370,535 L 390,535 L 390,830 L 380,830" class="wire-thick"/>
+  <!-- Connect LB1 to row1_pixel -->
+  <path d="M 370,370 L 400,370 L 400,915 L 380,915" class="wire-thick"/>
+  <!-- Connect pixel_in to row2_pixel -->
+  <path d="M 180,178 L 225,178 L 225,1000 L 250,1000" class="wire-thick" marker-end="url(#arrow-bus)"/>
+
+  <!-- ========================================================================= -->
+  <!-- SECTION 2: 3x3 SLIDING SPATIAL WINDOW REGISTERS -->
+  <!-- ========================================================================= -->
+  <!-- Row 0: p02 -> p01 -> p00 -->
+  <text x="440" y="165" class="subtitle" font-weight="700" fill="#93c5fd">ROW 0 (Scanline N-2):</text>
+  <rect x="440" y="180" width="85" height="55" rx="6" fill="url(#grad-reg)" stroke="#3b82f6" stroke-width="2" filter="url(#shadow)"/>
+  <polyline points="440,225 446,220 440,215" class="clk-tri"/>
+  <text x="482" y="206" class="label-main">p02 [7:0]</text>
+  <text x="482" y="224" class="label-sub">New Col</text>
+
+  <rect x="545" y="180" width="85" height="55" rx="6" fill="url(#grad-reg)" stroke="#3b82f6" stroke-width="2" filter="url(#shadow)"/>
+  <polyline points="545,225 551,220 545,215" class="clk-tri"/>
+  <text x="587" y="206" class="label-main">p01 [7:0]</text>
+  <text x="587" y="224" class="label-sub">Center Col</text>
+
+  <rect x="650" y="180" width="85" height="55" rx="6" fill="url(#grad-reg)" stroke="#3b82f6" stroke-width="2" filter="url(#shadow)"/>
+  <polyline points="650,225 656,220 650,215" class="clk-tri"/>
+  <text x="692" y="206" class="label-main">p00 [7:0]</text>
+  <text x="692" y="224" class="label-sub">Old Col</text>
+
+  <path d="M 525,207 L 545,207" class="wire-thick" marker-end="url(#arrow-bus)"/>
+  <path d="M 630,207 L 650,207" class="wire-thick" marker-end="url(#arrow-bus)"/>
+
+  <!-- Row 1: p12 -> p11 -> p10 -->
+  <text x="440" y="265" class="subtitle" font-weight="700" fill="#93c5fd">ROW 1 (Scanline N-1 - Contains Center):</text>
+  <rect x="440" y="280" width="85" height="55" rx="6" fill="url(#grad-reg)" stroke="#3b82f6" stroke-width="2" filter="url(#shadow)"/>
+  <polyline points="440,325 446,320 440,315" class="clk-tri"/>
+  <text x="482" y="306" class="label-main">p12 [7:0]</text>
+  <text x="482" y="324" class="label-sub">New Col</text>
+
+  <rect x="545" y="280" width="85" height="55" rx="6" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2.5" filter="url(#shadow)"/>
+  <polyline points="545,325 551,320 545,315" class="clk-tri"/>
+  <text x="587" y="306" class="label-main" fill="#ffffff">p11 [7:0]</text>
+  <text x="587" y="324" class="label-sub" fill="#93c5fd">★ CENTER ★</text>
+
+  <rect x="650" y="280" width="85" height="55" rx="6" fill="url(#grad-reg)" stroke="#3b82f6" stroke-width="2" filter="url(#shadow)"/>
+  <polyline points="650,325 656,320 650,315" class="clk-tri"/>
+  <text x="692" y="306" class="label-main">p10 [7:0]</text>
+  <text x="692" y="324" class="label-sub">Old Col</text>
+
+  <path d="M 525,307 L 545,307" class="wire-thick" marker-end="url(#arrow-bus)"/>
+  <path d="M 630,307 L 650,307" class="wire-thick" marker-end="url(#arrow-bus)"/>
+
+  <!-- Row 2: p22 -> p21 -> p20 -->
+  <text x="440" y="365" class="subtitle" font-weight="700" fill="#93c5fd">ROW 2 (Scanline N - Direct Incoming):</text>
+  <rect x="440" y="380" width="85" height="55" rx="6" fill="url(#grad-reg)" stroke="#3b82f6" stroke-width="2" filter="url(#shadow)"/>
+  <polyline points="440,425 446,420 440,415" class="clk-tri"/>
+  <text x="482" y="406" class="label-main">p22 [7:0]</text>
+  <text x="482" y="424" class="label-sub">New Col</text>
+
+  <rect x="545" y="380" width="85" height="55" rx="6" fill="url(#grad-reg)" stroke="#3b82f6" stroke-width="2" filter="url(#shadow)"/>
+  <polyline points="545,425 551,420 545,415" class="clk-tri"/>
+  <text x="587" y="406" class="label-main">p21 [7:0]</text>
+  <text x="587" y="424" class="label-sub">Center Col</text>
+
+  <rect x="650" y="380" width="85" height="55" rx="6" fill="url(#grad-reg)" stroke="#3b82f6" stroke-width="2" filter="url(#shadow)"/>
+  <polyline points="650,425 656,420 650,415" class="clk-tri"/>
+  <text x="692" y="406" class="label-main">p20 [7:0]</text>
+  <text x="692" y="424" class="label-sub">Old Col</text>
+
+  <path d="M 525,407 L 545,407" class="wire-thick" marker-end="url(#arrow-bus)"/>
+  <path d="M 630,407 L 650,407" class="wire-thick" marker-end="url(#arrow-bus)"/>
+
+  <!-- Connect Line Buffer staging outputs to Row inputs -->
+  <path d="M 380,830 L 415,830 L 415,207 L 440,207" class="wire-thick" marker-end="url(#arrow-bus)"/>
+  <path d="M 380,915 L 425,915 L 425,307 L 440,307" class="wire-thick" marker-end="url(#arrow-bus)"/>
+  <path d="M 380,1000 L 435,1000 L 435,407 L 440,407" class="wire-thick" marker-end="url(#arrow-bus)"/>
+
+  <!-- ========================================================================= -->
+  <!-- SECTION 2.5: COORDINATE TRACKING & BOUNDARY VALID INTERLOCK -->
+  <!-- ========================================================================= -->
+  <g filter="url(#shadow)">
+    <!-- col_count Register -->
+    <rect x="440" y="490" width="110" height="50" rx="6" fill="url(#grad-reg)" stroke="#3b82f6" stroke-width="1.8"/>
+    <polyline points="440,530 446,525 440,520" class="clk-tri"/>
+    <text x="495" y="513" class="label-main">col_count [7:0]</text>
+    <text x="495" y="530" class="label-sub">Range: 0..159</text>
+
+    <!-- row_count Register -->
+    <rect x="440" y="570" width="110" height="50" rx="6" fill="url(#grad-reg)" stroke="#3b82f6" stroke-width="1.8"/>
+    <polyline points="440,610 446,605 440,600" class="clk-tri"/>
+    <text x="495" y="593" class="label-main">row_count [6:0]</text>
+    <text x="495" y="610" class="label-sub">Range: 0..119</text>
+
+    <!-- Comparators for Window Valid -->
+    <polygon points="585,515 620,490 655,515 620,540" fill="url(#grad-comp)" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="620" y="518" class="label-main" font-size="9.5">col &gt;= 2 ?</text>
+
+    <polygon points="585,595 620,570 655,595 620,620" fill="url(#grad-comp)" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="620" y="598" class="label-main" font-size="9.5">row &gt;= 2 ?</text>
+
+    <!-- AND Gate for window_valid -->
+    <path d="M 680,540 L 700,540 C 715,540 720,547 720,555 C 720,563 715,570 700,570 L 680,570 Z" fill="#ca8a04" stroke="#eab308" stroke-width="1.5"/>
+    <text x="696" y="559" class="label-main" font-size="10">AND</text>
+
+    <!-- window_valid Register -->
+    <rect x="640" y="660" width="95" height="50" rx="6" fill="url(#grad-reg)" stroke="#3b82f6" stroke-width="2"/>
+    <polyline points="640,700 646,695 640,690" class="clk-tri"/>
+    <text x="687" y="682" class="label-main">window_valid</text>
+    <text x="687" y="700" class="label-sub">1-bit Reg</text>
+  </g>
+
+  <!-- Connect Coordinate Counters to Comparators and AND Gate -->
+  <path d="M 550,515 L 585,515" class="wire" marker-end="url(#arrow)"/>
+  <path d="M 550,595 L 585,595" class="wire" marker-end="url(#arrow)"/>
+  <path d="M 655,515 L 670,515 L 670,548 L 680,548" class="wire" marker-end="url(#arrow)"/>
+  <path d="M 655,595 L 670,595 L 670,562 L 680,562" class="wire" marker-end="url(#arrow)"/>
+  <path d="M 720,555 L 735,555 L 735,630 L 687,630 L 687,660" class="wire" marker-end="url(#arrow)"/>
+
+  <!-- ========================================================================= -->
+  <!-- SECTION 3: PARALLEL ARITHMETIC DATAPATH -->
+  <!-- ========================================================================= -->
+  <!-- SOBEL GX PATH -->
+  <text x="790" y="160" class="subtitle" font-weight="700" fill="#34d399">MODE 0: SOBEL HORIZONTAL GRADIENT (Gx):</text>
+  <g filter="url(#shadow)">
+    <!-- Gx Pos Adder Tree -->
+    <rect x="790" y="175" width="160" height="50" rx="6" fill="url(#grad-alu)" stroke="#22c55e" stroke-width="1.5"/>
+    <text x="870" y="196" class="label-main">ADD: gx_pos [10:0]</text>
+    <text x="870" y="214" class="label-sub">p02 + (p12 &lt;&lt; 1) + p22</text>
+
+    <!-- Gx Neg Adder Tree -->
+    <rect x="790" y="240" width="160" height="50" rx="6" fill="url(#grad-alu)" stroke="#22c55e" stroke-width="1.5"/>
+    <text x="870" y="261" class="label-main">ADD: gx_neg [10:0]</text>
+    <text x="870" y="279" class="label-sub">p00 + (p10 &lt;&lt; 1) + p20</text>
+
+    <!-- Gx Signed Subtractor -->
+    <rect x="980" y="205" width="150" height="55" rx="6" fill="url(#grad-alu)" stroke="#22c55e" stroke-width="1.5"/>
+    <text x="1055" y="228" class="label-main">SUB: gx_diff [11:0]</text>
+    <text x="1055" y="246" class="label-sub">gx_pos - gx_neg (Signed)</text>
+
+    <!-- Gx Absolute Value Block -->
+    <!-- Negator -->
+    <rect x="1160" y="180" width="90" height="35" rx="5" fill="url(#grad-alu)" stroke="#22c55e" stroke-width="1.2"/>
+    <text x="1205" y="202" class="label-main" font-size="10">NEG: -gx_diff</text>
+
+    <!-- ABS MUX (Trapezoid) -->
+    <polygon points="1275,170 1315,185 1315,245 1275,260" fill="url(#grad-mux)" stroke="#f43f5e" stroke-width="1.8"/>
+    <text x="1295" y="218" class="label-main" font-size="10">ABS_X</text>
+  </g>
+
+  <!-- Connect Gx Path -->
+  <path d="M 950,200 L 980,220" class="wire" marker-end="url(#arrow)"/>
+  <path d="M 950,265 L 980,245" class="wire" marker-end="url(#arrow)"/>
+  <path d="M 1130,225 L 1145,225 L 1145,197 L 1160,197" class="wire" marker-end="url(#arrow)"/>
+  <path d="M 1130,225 L 1275,240" class="wire" marker-end="url(#arrow)"/>
+  <path d="M 1250,197 L 1275,190" class="wire" marker-end="url(#arrow)"/>
+  <!-- Sign bit to MUX select -->
+  <path d="M 1130,210 L 1295,210 L 1295,255" class="wire-ctrl" marker-end="url(#arrow-ctrl)"/>
+  <text x="1225" y="207" class="label-ctrl">Sign gx_diff[11]</text>
+
+  <!-- SOBEL GY PATH -->
+  <text x="790" y="325" class="subtitle" font-weight="700" fill="#34d399">MODE 0: SOBEL VERTICAL GRADIENT (Gy):</text>
+  <g filter="url(#shadow)">
+    <!-- Gy Pos Adder Tree -->
+    <rect x="790" y="340" width="160" height="50" rx="6" fill="url(#grad-alu)" stroke="#22c55e" stroke-width="1.5"/>
+    <text x="870" y="361" class="label-main">ADD: gy_pos [10:0]</text>
+    <text x="870" y="379" class="label-sub">p20 + (p21 &lt;&lt; 1) + p22</text>
+
+    <!-- Gy Neg Adder Tree -->
+    <rect x="790" y="405" width="160" height="50" rx="6" fill="url(#grad-alu)" stroke="#22c55e" stroke-width="1.5"/>
+    <text x="870" y="426" class="label-main">ADD: gy_neg [10:0]</text>
+    <text x="870" y="444" class="label-sub">p00 + (p01 &lt;&lt; 1) + p02</text>
+
+    <!-- Gy Signed Subtractor -->
+    <rect x="980" y="370" width="150" height="55" rx="6" fill="url(#grad-alu)" stroke="#22c55e" stroke-width="1.5"/>
+    <text x="1055" y="393" class="label-main">SUB: gy_diff [11:0]</text>
+    <text x="1055" y="411" class="label-sub">gy_pos - gy_neg (Signed)</text>
+
+    <!-- Gy Absolute Value Block -->
+    <!-- Negator -->
+    <rect x="1160" y="345" width="90" height="35" rx="5" fill="url(#grad-alu)" stroke="#22c55e" stroke-width="1.2"/>
+    <text x="1205" y="367" class="label-main" font-size="10">NEG: -gy_diff</text>
+
+    <!-- ABS MUX (Trapezoid) -->
+    <polygon points="1275,335 1315,350 1315,410 1275,425" fill="url(#grad-mux)" stroke="#f43f5e" stroke-width="1.8"/>
+    <text x="1295" y="383" class="label-main" font-size="10">ABS_Y</text>
+  </g>
+
+  <!-- Connect Gy Path -->
+  <path d="M 950,365 L 980,385" class="wire" marker-end="url(#arrow)"/>
+  <path d="M 950,430 L 980,410" class="wire" marker-end="url(#arrow)"/>
+  <path d="M 1130,390 L 1145,390 L 1145,362 L 1160,362" class="wire" marker-end="url(#arrow)"/>
+  <path d="M 1130,390 L 1275,405" class="wire" marker-end="url(#arrow)"/>
+  <path d="M 1250,362 L 1275,355" class="wire" marker-end="url(#arrow)"/>
+  <path d="M 1130,375 L 1295,375 L 1295,420" class="wire-ctrl" marker-end="url(#arrow-ctrl)"/>
+  <text x="1225" y="372" class="label-ctrl">Sign gy_diff[11]</text>
+
+  <!-- MANHATTAN ACCUMULATOR & THRESHOLD BINARIZATION -->
+  <g filter="url(#shadow)">
+    <!-- Manhattan Adder: abs_gx + abs_gy -->
+    <rect x="1340" y="270" width="80" height="70" rx="8" fill="url(#grad-alu)" stroke="#22c55e" stroke-width="2"/>
+    <text x="1380" y="298" class="label-main" font-size="11">ADD: |G|</text>
+    <text x="1380" y="318" class="label-sub">|Gx| + |Gy|</text>
+    <text x="1380" y="332" class="label-sub" fill="#86efac">[11:0]</text>
+
+    <!-- Comparator >= edge_threshold -->
+    <polygon points="1350,405 1380,375 1410,405 1380,435" fill="url(#grad-comp)" stroke="#f59e0b" stroke-width="1.8"/>
+    <text x="1380" y="408" class="label-main" font-size="9.5">&gt;= Thresh?</text>
+
+    <!-- 2:1 Binarization Mux -->
+    <polygon points="1355,470 1405,485 1405,535 1355,550" fill="url(#grad-mux)" stroke="#f43f5e" stroke-width="1.8"/>
+    <text x="1380" y="513" class="label-main" font-size="9.5">BIN MUX</text>
+    <text x="1380" y="465" class="label-sub" fill="#fca5a5">8'hFF / 8'h00</text>
+  </g>
+
+  <!-- Connect Abs to Manhattan Adder -->
+  <path d="M 1315,215 L 1330,215 L 1330,290 L 1340,290" class="wire-thick" marker-end="url(#arrow-bus)"/>
+  <path d="M 1315,380 L 1330,380 L 1330,320 L 1340,320" class="wire-thick" marker-end="url(#arrow-bus)"/>
+  <path d="M 1380,340 L 1380,375" class="wire-thick" marker-end="url(#arrow-bus)"/>
+  <path d="M 1380,435 L 1380,470" class="wire-ctrl" marker-end="url(#arrow-ctrl)"/>
+  <text x="1405" y="455" class="label-ctrl">Sel</text>
+
+  <!-- MODE 1: GAUSSIAN LOW-PASS FILTER -->
+  <text x="790" y="525" class="subtitle" font-weight="700" fill="#38bdf8">MODE 1: GAUSSIAN LOW-PASS FILTER (Weighted 9-MAC):</text>
+  <g filter="url(#shadow)">
+    <rect x="790" y="540" width="340" height="90" rx="8" fill="url(#grad-alu)" stroke="#22c55e" stroke-width="2"/>
+    <text x="960" y="568" class="label-main">9-Operand Adder Tree: gauss_sum [11:0]</text>
+    <text x="960" y="590" class="label-sub" fill="#dcfce7">gauss_sum = p00 + 2*p01 + p02 + 2*p10 + 4*p11 + 2*p12 + p20 + 2*p21 + p22</text>
+    <text x="960" y="612" class="label-sub" fill="#86efac">Physical: Tree of 8 Full Adders | Zero DSP Slices Required</text>
+
+    <!-- Bit Slicer (/ 16) -->
+    <rect x="1160" y="555" width="130" height="60" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8"/>
+    <text x="1225" y="583" class="label-main">BIT SLICER (/16)</text>
+    <text x="1225" y="601" class="label-sub" fill="#7dd3fc">gauss_sum[11:4]</text>
+  </g>
+  <path d="M 1130,585 L 1160,585" class="wire-thick" marker-end="url(#arrow-bus)"/>
+  <text x="1145" y="578" class="label-bus">[11:0]</text>
+
+  <!-- MODE 2: DYNAMIC INVERSION -->
+  <text x="790" y="685" class="subtitle" font-weight="700" fill="#fb923c">MODE 2: DYNAMIC IMAGE INVERSION:</text>
+  <g filter="url(#shadow)">
+    <rect x="790" y="700" width="340" height="60" rx="8" fill="url(#grad-alu)" stroke="#22c55e" stroke-width="1.8"/>
+    <text x="960" y="728" class="label-main">SUBTRACTOR: invert_pixel [7:0]</text>
+    <text x="960" y="748" class="label-sub" fill="#fed7aa">8'd255 - p11 (Equivalent to bitwise NOT ~p11)</text>
+  </g>
+
+  <!-- MODE 3: RAW PASS-THROUGH -->
+  <text x="790" y="805" class="subtitle" font-weight="700" fill="#a78bfa">MODE 3: RAW PASS-THROUGH (BYPASS):</text>
+  <g filter="url(#shadow)">
+    <rect x="790" y="820" width="340" height="50" rx="8" fill="#1e293b" stroke="#818cf8" stroke-width="1.8"/>
+    <text x="960" y="845" class="label-main" fill="#c7d2fe">DIRECT WIRE TAP: pass_pixel [7:0] = p11</text>
+    <text x="960" y="860" class="label-sub" fill="#a5b4fc">Zero logic delay bypass tap from center pixel register</text>
+  </g>
+
+  <!-- ========================================================================= -->
+  <!-- SECTION 4: OUTPUT MULTIPLEXING & PIPELINE REGISTRATION -->
+  <!-- ========================================================================= -->
+  <!-- 4-to-1 Mode Select Mux (Trapezoid) -->
+  <g filter="url(#shadow)">
+    <polygon points="1490,320 1570,360 1570,760 1490,800" fill="url(#grad-mux)" stroke="#f43f5e" stroke-width="2.5"/>
+    <text x="1530" y="555" class="label-main" font-size="14" transform="rotate(-90 1530 555)">4-to-1 MODE SELECT MUX</text>
+    <text x="1505" y="375" class="label-sub" fill="#fecdd3">00: Sobel</text>
+    <text x="1505" y="500" class="label-sub" fill="#fecdd3">01: Gauss</text>
+    <text x="1505" y="630" class="label-sub" fill="#fecdd3">10: Invert</text>
+    <text x="1505" y="745" class="label-sub" fill="#fecdd3">11: Pass</text>
+  </g>
+
+  <!-- Route the 4 modes into 4:1 Mux -->
+  <!-- Sobel wire -->
+  <path d="M 1405,510 L 1450,510 L 1450,370 L 1490,370" class="wire-thick" marker-end="url(#arrow-bus)"/>
+  <text x="1440" y="360" class="label-bus">sobel_pixel [7:0]</text>
+
+  <!-- Gauss wire -->
+  <path d="M 1290,585 L 1430,585 L 1430,495 L 1490,495" class="wire-thick" marker-end="url(#arrow-bus)"/>
+  <text x="1360" y="575" class="label-bus">gauss_pixel [7:0]</text>
+
+  <!-- Invert wire -->
+  <path d="M 1130,730 L 1430,730 L 1430,625 L 1490,625" class="wire-thick" marker-end="url(#arrow-bus)"/>
+  <text x="1360" y="720" class="label-bus">invert_pixel [7:0]</text>
+
+  <!-- Pass wire -->
+  <path d="M 1130,845 L 1450,845 L 1450,740 L 1490,740" class="wire-thick" marker-end="url(#arrow-bus)"/>
+  <text x="1360" y="835" class="label-bus">pass_pixel [7:0]</text>
+
+  <!-- filter_mode[1:0] control wire -->
+  <rect x="1490" y="830" width="130" height="36" rx="6" fill="#1e293b" stroke="#f43f5e" stroke-width="1.5"/>
+  <text x="1555" y="853" class="label-main">filter_mode [1:0]</text>
+  <path d="M 1530,830 L 1530,780" class="wire-ctrl" marker-end="url(#arrow-ctrl)"/>
+  <text x="1550" y="810" class="label-ctrl">Sel [1:0]</text>
+
+  <!-- Pipelined Output Register: pixel_out -->
+  <g filter="url(#shadow)">
+    <rect x="1620" y="525" width="130" height="75" rx="8" fill="url(#grad-reg)" stroke="#3b82f6" stroke-width="2.5"/>
+    <polyline points="1620,585 1628,578 1620,571" class="clk-tri"/>
+    <text x="1685" y="558" class="label-main">pixel_out [7:0]</text>
+    <text x="1685" y="578" class="label-sub">Pipelined Output Reg</text>
+  </g>
+  <path d="M 1570,562 L 1620,562" class="wire-thick" marker-end="url(#arrow-bus)"/>
+
+  <!-- Output Port: pixel_out -->
+  <rect x="1790" y="535" width="100" height="55" rx="6" fill="#047857" stroke="#10b981" stroke-width="2" filter="url(#shadow)"/>
+  <text x="1840" y="563" class="label-main" fill="#ecfdf5">pixel_out</text>
+  <text x="1840" y="578" class="label-sub" fill="#a7f3d0">[7:0] Data</text>
+  <path d="M 1750,562 L 1790,562" class="wire-thick" marker-end="url(#arrow-emerald)"/>
+
+  <!-- Output Valid Gate & Register -->
+  <g filter="url(#shadow)">
+    <!-- AND Gate for Output Valid -->
+    <path d="M 1630,220 L 1655,220 C 1675,220 1685,230 1685,240 C 1685,250 1675,260 1655,260 L 1630,260 Z" fill="#ca8a04" stroke="#eab308" stroke-width="1.8"/>
+    <text x="1650" y="244" class="label-main" font-size="11">AND</text>
+
+    <!-- pixel_valid_out Register -->
+    <rect x="1720" y="215" width="110" height="50" rx="6" fill="url(#grad-reg)" stroke="#3b82f6" stroke-width="2"/>
+    <polyline points="1720,255 1726,250 1720,245" class="clk-tri"/>
+    <text x="1775" y="238" class="label-main">valid_out</text>
+    <text x="1775" y="254" class="label-sub">1-bit Register</text>
+  </g>
+
+  <!-- Connect Window Valid & Pixel Valid In to Gate -->
+  <path d="M 735,685 L 755,685 L 755,90 L 1600,90 L 1600,230 L 1630,230" class="wire" marker-end="url(#arrow)"/>
+  <text x="1100" y="82" class="label-bus">window_valid (Active only after Row &gt;= 2 &amp;&amp; Col &gt;= 2)</text>
+
+  <path d="M 180,225 L 200,225 L 200,100 L 1610,100 L 1610,250 L 1630,250" class="wire" marker-end="url(#arrow)"/>
+  <path d="M 1685,240 L 1720,240" class="wire" marker-end="url(#arrow)"/>
+
+  <!-- Output Port: pixel_valid_out -->
+  <rect x="1845" y="222" width="45" height="36" rx="6" fill="#047857" stroke="#10b981" stroke-width="2" filter="url(#shadow)"/>
+  <text x="1867" y="245" class="label-main" fill="#ecfdf5" font-size="10">VLD</text>
+  <path d="M 1830,240 L 1845,240" class="wire-emerald" marker-end="url(#arrow-emerald)"/>
+
+  <!-- Output Port: raw_center_pixel -->
+  <rect x="1720" y="940" width="150" height="50" rx="6" fill="#047857" stroke="#10b981" stroke-width="2" filter="url(#shadow)"/>
+  <text x="1795" y="963" class="label-main" fill="#ecfdf5">raw_center_pixel</text>
+  <text x="1795" y="980" class="label-sub" fill="#a7f3d0">[7:0] Bypass Output (p11)</text>
+
+  <!-- Wire from p11 to raw_center_pixel -->
+  <path d="M 630,307 L 640,307 L 640,965 L 1720,965" class="wire-thick" marker-end="url(#arrow-emerald)"/>
+  <text x="1100" y="955" class="label-bus">Direct tap from p11 register</text>
+
+  <!-- ========================================================================= -->
+  <!-- COMPREHENSIVE SCHEMATIC LEGEND -->
+  <!-- ========================================================================= -->
+  <rect x="30" y="1035" width="1860" height="55" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <text x="50" y="1067" class="sec-title" fill="#f8fafc">SCHEMATIC LEGEND (IEEE STD 91/91A):</text>
+  
+  <!-- Reg -->
+  <rect x="320" y="1047" width="30" height="30" rx="4" fill="url(#grad-reg)" stroke="#3b82f6" stroke-width="1.5"/>
+  <polyline points="320,1072 324,1067 320,1062" class="clk-tri"/>
+  <text x="360" y="1067" class="subtitle" fill="#cbd5e1">Sequential D-Register (Edge CLK >)</text>
+
+  <!-- Mem -->
+  <rect x="620" y="1047" width="30" height="30" rx="4" fill="url(#grad-mem)" stroke="#a855f7" stroke-width="1.5"/>
+  <text x="660" y="1067" class="subtitle" fill="#cbd5e1">Synchronous Memory / Dual RAM</text>
+
+  <!-- Mux -->
+  <polygon points="900,1047 925,1053 925,1071 900,1077" fill="url(#grad-mux)" stroke="#f43f5e" stroke-width="1.5"/>
+  <text x="935" y="1067" class="subtitle" fill="#cbd5e1">Multiplexer (Trapezoid Mux)</text>
+
+  <!-- Adder -->
+  <path d="M 1150,1047 L 1175,1047 L 1182,1062 L 1175,1077 L 1150,1077 Z" fill="url(#grad-alu)" stroke="#22c55e" stroke-width="1.5"/>
+  <text x="1192" y="1067" class="subtitle" fill="#cbd5e1">Arithmetic Adder / ALU (+ / -)</text>
+
+  <!-- Comp -->
+  <polygon points="1410,1062 1422,1047 1434,1062 1422,1077" fill="url(#grad-comp)" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="1444" y="1067" class="subtitle" fill="#cbd5e1">Comparator (Diamond ==, &gt;=)</text>
+
+  <!-- Logic Gate -->
+  <path d="M 1660,1050 L 1675,1050 C 1685,1050 1690,1056 1690,1062 C 1690,1068 1685,1074 1675,1074 L 1660,1074 Z" fill="#ca8a04" stroke="#eab308" stroke-width="1.5"/>
+  <text x="1700" y="1067" class="subtitle" fill="#cbd5e1">Boolean Logic Gate (AND)</text>
+</svg>
