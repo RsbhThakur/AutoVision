@@ -1,26 +1,3 @@
-// ==============================================================================
-// AutoVision-RISC-V: Real-Time 2D Spatial Convolution Accelerator Engine
-// Module: conv2d_engine.v
-// Work Package: [WP-08][ACCEL] (Issue #8)
-// Assignee: Rishabh Thakur (RsbhThakur)
-// Target FPGA: AMD Xilinx Artix-7 XC7A100T-1CSG324C
-// Toolchain: AMD Vivado 2025.2 / Icarus Verilog 12+
-// Academic Standard: IIT Guwahati Advanced Computer Architecture (10/10 Target)
-//
-// Description:
-// High-throughput 2D spatial convolution accelerator with 9-MAC parallel arithmetic
-// datapath operating on a 3x3 sliding spatial window.
-//
-// Operating Modes (filter_mode[1:0]):
-//   - 2'b00: Sobel Spatial Edge Gradient Extraction (|Gx| + |Gy| >= threshold)
-//   - 2'b01: Gaussian Noise Smoothing (5-bit weighted low-pass filter / 16)
-//   - 2'b10: Dynamic Image Inversion (255 - p11)
-//   - 2'b11: Pass-Through (Raw center pixel p11)
-//
-// Sustained Performance:
-// Computes 1 output pixel per clock cycle at 25 MHz (60 FPS for 160x120 frames).
-// ==============================================================================
-
 `timescale 1ns / 1ps
 
 module conv2d_engine #(
