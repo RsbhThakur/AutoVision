@@ -1,28 +1,3 @@
-// ==============================================================================
-// AutoVision-RISC-V: Dual Circular Line Buffer Streaming FIFO (320 Bytes)
-// Module: conv2d_line_buffer.v
-// Work Package: [WP-07][ACCEL] (Issue #7)
-// Assignee: Rishabh Thakur (RsbhThakur)
-// Target FPGA: AMD Xilinx Artix-7 XC7A100T-1CSG324C
-// Toolchain: AMD Vivado 2025.2 / Icarus Verilog 12+
-// Academic Standard: IIT Guwahati Advanced Computer Architecture (10/10 Target)
-//
-// Description:
-// Circular dual-line FIFO memory buffer for 2D spatial convolution accelerators.
-// Stores two full horizontal video scanlines of 160 pixels each (320 bytes total):
-//   - Line Buffer 0: Stores scanline N-2 (lag: 320 clock cycles)
-//   - Line Buffer 1: Stores scanline N-1 (lag: 160 clock cycles)
-//   - Unregistered/Direct: Current incoming scanline N
-//
-// Concurrent Output:
-// In every clock cycle where pixel_valid_in is asserted, simultaneously presents
-// a 3-pixel vertical column (row0_pixel, row1_pixel, row2_pixel) to the 3x3
-// convolution sliding window register matrix with zero pipeline bubbles.
-//
-// FPGA Memory Optimization:
-// Infers distributed RAM or 0.08 Block RAM on AMD Artix-7 XC7A100T.
-// ==============================================================================
-
 `timescale 1ns / 1ps
 
 module conv2d_line_buffer #(

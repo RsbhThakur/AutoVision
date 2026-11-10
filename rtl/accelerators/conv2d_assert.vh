@@ -1,20 +1,3 @@
-// ==============================================================================
-// AutoVision-RISC-V: Formal & Simulation Verification Assertions for Conv2D Engine
-// Module: conv2d_assert.vh
-// Work Package: [WP-07][WP-08][ACCEL] Spatial Accelerator Protocol Verification
-// Academic Standard: IIT Guwahati Advanced Computer Architecture (10/10 Target)
-//
-// Description:
-// Encapsulates concurrent assertions and temporal safety monitors for
-// verifying line buffer streaming synchronization and 2D convolution datapath:
-//   1. Line Buffer Pre-charge Latency: pixel_valid_out strictly inhibited during
-//      the initial (2 * LINE_WIDTH + 1) pixel warm-up buffer phase.
-//   2. Output Pixel Determinism: No 'X' or 'Z' values when pixel_valid_out is high.
-//   3. Boundary Gating Assertion: window_valid is only asserted when column index >= 2
-//      and row index >= 2.
-//   4. Arithmetic Saturation Invariant: Output pixel values clamped within [0, 255].
-// ==============================================================================
-
 `ifndef SYNTHESIS
 
     integer dbg_stream_pixel_count;

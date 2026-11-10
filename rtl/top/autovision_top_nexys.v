@@ -1,16 +1,3 @@
-// ==============================================================================
-// AutoVision-RISC-V: Board-Level Top Module for Digilent Nexys A7-100T
-// Academic Standard: IIT Guwahati Advanced Computer Architecture (10/10 Rubric)
-// Target Hardware: AMD Xilinx Artix-7 XC7A100T-1CSG324C
-// Module Name: autovision_top_nexys
-// Description:
-//   Instantiates 7-Series Mixed-Mode Clock Manager (MMCME2_BASE) generating
-//   50 MHz SoC/CPU clock and 25 MHz VGA pixel clock from onboard 100 MHz oscillator.
-//   Binds physical I/O (switches, discrete LEDs, RGB AEB actuators, 8-digit
-//   7-segment display, 12-bit VGA DAC, and USB-UART serial transceiver) to the
-//   synthesizable AutoVision SoC core pipeline.
-// ==============================================================================
-
 `timescale 1ns / 1ps
 
 module autovision_top_nexys (

@@ -1,27 +1,3 @@
-// ==============================================================================
-// AutoVision-RISC-V: Master System-on-Chip (SoC) Hardware Top Module
-// Module: autovision_soc.v
-// Work Package: [WP-15][SOC], [WP-16][VERIF]
-// Assignee: AutoVision Engineering Team (Rohit Yadav)
-// Target FPGA: AMD Xilinx Artix-7 XC7A100T-1CSG324C
-// Toolchain: AMD Vivado 2025.2 / Icarus Verilog 12+
-// Academic Standard: IIT Guwahati Advanced Computer Architecture (10/10 Target)
-//
-// Description:
-// Fully integrated System-on-Chip combining:
-//   1. 3-Stage Pipelined RV32IM Processor Core (Fetch, Decode/Execute, Writeback)
-//   2. 32-Bit Single-Cycle MMIO Crossbar Interconnect & Peripheral Bridge
-//   3. 16-Bit Galois LFSR Cryptographic Stream Cipher Descrambler (V2X Security)
-//   4. 19.2 KB Dual-Port Video Frame Buffer Block RAM (160x120 8-bit grayscale)
-//   5. Dual Circular Line Buffer FIFO (320 Bytes)
-//   6. Parallel 9-MAC 2D Spatial Convolution Accelerator (Sobel / Gaussian)
-//   7. Real-Time Edge-AI Geometric Obstacle Classifier & Hardware AEB Trip Circuit
-//   8. VESA 640x480 @ 60Hz VGA Timing Generator & Split-Screen HUD Compositor
-//   9. 8-Digit Multiplexed 7-Segment Display Telemetry Controller
-//  10. Tri-Color RGB LED Autonomous Brake Driver & Physical Slide Switch Monitor
-//  11. 115200-Baud Full-Duplex Serial UART Transceiver
-// ==============================================================================
-
 `timescale 1ns / 1ps
 
 module autovision_soc #(

@@ -1,22 +1,3 @@
-// ==============================================================================
-// AutoVision-RISC-V: Formal & Simulation Verification Assertions for Edge Classifier
-// Module: edge_classifier_assert.vh
-// Work Package: [WP-12][ACCEL] Edge-AI Geometric Obstacle Classifier & AEB Trip
-// Assignee: Rohit Yadav
-// Target FPGA: AMD Xilinx Artix-7 XC7A100T-1CSG324C
-// Toolchain: AMD Vivado 2025.2 / Icarus Verilog 12+
-// Academic Standard: IIT Guwahati Advanced Computer Architecture (10/10 Target)
-//
-// Description:
-// Encapsulates concurrent assertions and temporal safety monitors for
-// verifying real-time geometric sign classification and deterministic AEB trip:
-//   1. Sign ID Encoding Invariant: sign_id must be in {000, 001, 010, 011}.
-//   2. Bounding Box Geometry Invariant: xmin <= xmax and ymin <= ymax.
-//   3. Deterministic AEB Trip Invariant: aeb_trigger asserted within 100 cycles
-//      upon detection of STOP sign or obstacle in lower ROI (Y > 60).
-//   4. Confidence Score Bound Invariant: confidence in [0, 255].
-// ==============================================================================
-
 `ifndef SYNTHESIS
 
     integer dbg_classified_frames;
